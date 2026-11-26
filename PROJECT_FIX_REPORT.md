@@ -1,7 +1,7 @@
 # Project Fix and Manual Test Preparation Report
 
 Date: 2026-11-26
-Working branch: `fix/core-workflows` (local only; not pushed or merged)
+Working branch: `fix/core-workflows` (published to `origin`; not merged or deployed)
 
 ## Local environment
 
@@ -10,6 +10,7 @@ Working branch: `fix/core-workflows` (local only; not pushed or merged)
 - Product API: [http://localhost:5000/api/products](http://localhost:5000/api/products)
 - MongoDB database: `el_shop_app_local` at `mongodb://127.0.0.1:27017/el_shop_app_local`
 - MongoDB runs in Docker container `el-shop-app-local-mongo`, bound only to `127.0.0.1:27017`, using the new persistent volume `el-shop-app-local-mongo-data`.
+- The app services and MongoDB container were stopped after verification; start them with the commands below. The container and volume are retained.
 - Root `.env.local` selects the local DB and has a generated JWT secret. Existing `.env` was preserved and never used for seed or API verification.
 - Local generated account passwords are stored in [`.local-test-credentials.json`](/G:/previous/solo_repo/el-shop-app/.local-test-credentials.json), which is ignored by Git. Do not commit or share that file.
 - The app implements `admin` and customer (`user`) roles; there is no distinct staff role.
