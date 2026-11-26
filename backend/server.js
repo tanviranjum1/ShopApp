@@ -21,9 +21,14 @@ const __dirnameBackend = path.dirname(__filename);
 // Use configuration from config.js which already loads the .env file
 const mongoURI = config.database.uri;
 console.log('MONGO_URI loaded:', mongoURI ? 'Yes ✅' : 'No ❌');
-console.log('Using MongoDB:', mongoURI.substring(0, 50) + '...');
+console.log('MongoDB URI configured:', Boolean(mongoURI));
 
 const connectDB = async () => {
+  const isLocalDatabase = /^mongodb:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//i.test(mongoURI);
+  if (config.env !== 'production' && !isLocalDatabase && process.env.ALLOW_REMOTE_DATABASE !== 'true') {
+    console.warn('Remote MongoDB connection skipped in development. Set MONGO_URI in .env.local to a local test database.');
+    return false;
+  }
   try {
     const conn = await mongoose.connect(mongoURI, {
       useNewUrlParser: true,
@@ -57,13 +62,14 @@ const corsOptions = {
     // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
     
-    // Allow localhost for development
-    if (origin.includes('localhost') || origin.includes('127.0.0.1')) {
-      return callback(null, true);
+    let hostname;
+    try {
+      hostname = new URL(origin).hostname.toLowerCase();
+    } catch (error) {
+      return callback(new Error('Not allowed by CORS'));
     }
-    
-    // Allow Vercel domains
-    if (origin.includes('vercel.app')) {
+
+    if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.vercel.app')) {
       return callback(null, true);
     }
     
@@ -105,7 +111,7 @@ app.get("/api/config/paypal", (req, res) =>
 // uploads folder not accessible. so have to go to uploads  folder  and make it static in express
 // __dirname only available in common js not es modules. to solve.
 const __dirname = path.resolve();
-app.use("/uploads", express.static(path.join(__dirname, "/uploads")));
+app.use("/uploads", express.static(path.join(__dirnameBackend, "../uploads")));
 
 // Serve images from frontend public directory
 const imagesPath = path.join(__dirname, "/frontend/public/images");

@@ -11,15 +11,23 @@ const userSchema = mongoose.Schema(
       type: String,
       required: true,
       unique: true,
+      trim: true,
+      lowercase: true,
+      match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email address'],
     },
     password: {
       type: String,
       required: true,
+      minlength: 6,
     },
     isAdmin: {
       type: Boolean,
       required: true,
       default: false,
+    },
+    seedKey: {
+      type: String,
+      select: false,
     },
   },
   {
@@ -35,12 +43,12 @@ userSchema.methods.matchPassword = async function(enteredPassword){
 }
 
 //before saving to db encrypt the password.
-userSchema.pre('save', async function(next){
+userSchema.pre('save', async function(){
 
   // only do if password field sent or modified.
    // else move on.
     if (!this.isModified('password')){
-      next()
+      return
     }
 
  

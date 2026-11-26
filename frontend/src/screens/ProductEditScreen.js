@@ -22,6 +22,7 @@ const ProductEditScreen = ({ match, history }) => {
   const [countInStock, setCountInStock] = useState(0);
   const [description, setDescription] = useState(0);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
 
   const dispatch = useDispatch();
 
@@ -34,6 +35,7 @@ const ProductEditScreen = ({ match, history }) => {
     error: errorUpdate,
     success: successUpdate,
   } = productUpdate;
+  const { userInfo } = useSelector((state) => state.userLogin);
 
   // pass user into useEffect dependency so it updates.
   useEffect(() => {
@@ -60,14 +62,17 @@ const ProductEditScreen = ({ match, history }) => {
   const uploadFileHandler = async (e) => {
     // array since can upload multiple files. we are going to use single file.
     const file = e.target.files[0];
+    if (!file) return;
     const formData = new FormData();
     formData.append("image", file);
     setUploading(true);
+    setUploadError("");
 
     try {
       const config = {
         headers: {
           "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${userInfo.token}`,
         },
       };
       const { data } = await axios.post(`${apiConfig.API_BASE_URL}/api/upload`, formData, config);
@@ -76,6 +81,7 @@ const ProductEditScreen = ({ match, history }) => {
       setUploading(false);
     } catch (error) {
       console.error(error);
+      setUploadError(error.response && error.response.data.message ? error.response.data.message : "Image upload failed");
       setUploading(false);
     }
   };
@@ -145,6 +151,7 @@ const ProductEditScreen = ({ match, history }) => {
                 onChange={uploadFileHandler}
               ></Form.File>
               {uploading && <Loader />}
+              {uploadError && <Message variant="danger">{uploadError}</Message>}
             </Form.Group>
             <Form.Group controlId="brand">
               <Form.Label>Brand</Form.Label>
@@ -182,7 +189,7 @@ const ProductEditScreen = ({ match, history }) => {
                 value={description}
               ></Form.Control>
             </Form.Group>
-            <Button type="submit" varaint="primary">
+            <Button type="submit" variant="primary">
               Update
             </Button>
           </Form>

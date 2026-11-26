@@ -1,12 +1,6 @@
-// Dynamic image URL configuration
-const getImageUrl = (imagePath) => {
-  // For production, use the Render URL
-  if (process.env.NODE_ENV === 'production') {
-    return `https://shopapp-2-whxu.onrender.com${imagePath}`;
-  }
-  // For development, use localhost
-  return `http://127.0.0.1:5000${imagePath}`;
-};
+// These assets are part of the frontend's public directory and work in both
+// local development and production without depending on the old API host.
+const getImageUrl = (imagePath) => imagePath;
 
 const products = [
   {

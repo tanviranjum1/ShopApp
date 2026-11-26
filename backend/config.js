@@ -5,90 +5,54 @@ import fs from 'fs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-console.log('🔍 Environment configuration loaded');
-
-// Load .env file manually without dotenv dependency
-const loadEnvFile = (filePath) => {
-  if (fs.existsSync(filePath)) {
-    console.log(`✅ Loading .env file from: ${filePath}`);
-    const envContent = fs.readFileSync(filePath, 'utf8');
-    const lines = envContent.split('\n');
-    
-    lines.forEach(line => {
-      const trimmedLine = line.trim();
-      if (trimmedLine && !trimmedLine.startsWith('#')) {
-        const [key, ...valueParts] = trimmedLine.split('=');
-        if (key && valueParts.length > 0) {
-          const value = valueParts.join('=').trim();
-          // Only set if not already set in process.env
-          if (!process.env[key]) {
-            process.env[key] = value;
-          }
-        }
-      }
-    });
-    return true;
-  }
-  return false;
+// Keep system/hosting variables authoritative while allowing an ignored
+// .env.local to override a checked-out .env for safe local development.
+const inheritedEnvKeys = new Set(Object.keys(process.env));
+const loadEnvFile = (filePath, localOverride = false) => {
+  if (!fs.existsSync(filePath)) return;
+  const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
+  lines.forEach((line) => {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) return;
+    const content = trimmed.startsWith('export ') ? trimmed.slice(7) : trimmed;
+    const separator = content.indexOf('=');
+    if (separator < 1) return;
+    const key = content.slice(0, separator).trim();
+    const value = content.slice(separator + 1).trim().replace(/^(['"])(.*)\1$/, '$2');
+    if (key && (!inheritedEnvKeys.has(key) || !process.env[key]) && (localOverride || process.env[key] === undefined)) {
+      process.env[key] = value;
+    }
+  });
 };
 
-// Try to load .env files from different locations
-const backendEnvPath = path.resolve(__dirname, '.env');
-const rootEnvPath = path.resolve(__dirname, '..', '.env');
+loadEnvFile(path.resolve(__dirname, '..', '.env'));
+loadEnvFile(path.resolve(__dirname, '.env'));
+loadEnvFile(path.resolve(__dirname, '..', '.env.local'), true);
 
-console.log('🔍 Looking for .env files...');
-
-if (loadEnvFile(backendEnvPath)) {
-  console.log('✅ Backend .env file loaded');
-} else if (loadEnvFile(rootEnvPath)) {
-  console.log('✅ Root .env file loaded');
-} else {
-  console.log('❌ No .env file found');
-  console.log('ℹ️  Environment variables will be loaded from system environment');
+if (process.env.NODE_ENV === 'production') {
+  if (!process.env.MONGO_URI) throw new Error('MONGO_URI must be set in production');
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET === 'your_jwt_secret_key_here') {
+    throw new Error('A secure JWT_SECRET must be set in production');
+  }
 }
 
-// Check if MONGO_URI is available
-if (!process.env.MONGO_URI) {
-  console.log('⚠️  MONGO_URI not found in environment variables');
-  console.log('   Please set MONGO_URI as an environment variable in Render');
-} else {
-  console.log('✅ MONGO_URI loaded successfully');
-}
-
-// Centralized configuration for the backend application
 export const config = {
-  // Backend configuration
   backend: {
     port: process.env.BACKEND_PORT || process.env.PORT || 5000,
     host: process.env.BACKEND_HOST || '0.0.0.0',
-    url: process.env.BACKEND_URL || `http://localhost:${process.env.BACKEND_PORT || process.env.PORT || 5000}`
+    url: process.env.BACKEND_URL || `http://localhost:${process.env.BACKEND_PORT || process.env.PORT || 5000}`,
   },
-  
-  // Database configuration - Use environment variable or localhost fallback
   database: {
-    uri: process.env.MONGO_URI || 'mongodb://localhost:27017/proshop'
+    uri: process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/proshop',
   },
-  
-  // JWT configuration
   jwt: {
-    secret: process.env.JWT_SECRET || 'your_jwt_secret_key_here'
+    secret: process.env.JWT_SECRET || 'your_jwt_secret_key_here',
   },
-  
-  // PayPal configuration
   paypal: {
-    clientId: process.env.PAYPAL_CLIENT_ID || 'test'
+    clientId: process.env.PAYPAL_CLIENT_ID || 'test',
   },
-  
-  // Environment
-  env: process.env.NODE_ENV || 'development'
+  env: process.env.NODE_ENV || 'development',
 };
 
-// Helper function to get backend URL
-export const getBackendUrl = () => {
-  return config.backend.url;
-};
-
-// Helper function to get backend port
-export const getBackendPort = () => {
-  return config.backend.port;
-};
+export const getBackendUrl = () => config.backend.url;
+export const getBackendPort = () => config.backend.port;

@@ -83,6 +83,9 @@ el-shop-app/
 git clone https://github.com/tanviranjum1/ShopApp.git
 cd el-shop-app
 
+# Install root development tools (including concurrently)
+npm install
+
 # Install backend dependencies
 cd backend
 npm install
@@ -95,13 +98,13 @@ npm install
 ### Step 2: Environment Configuration
 
 #### Backend Environment Variables
-Create a `.env` file in the root directory:
+Create a root `.env.local` file for local development. It takes precedence over `.env` and should use a local or isolated test database:
 
 ```env
 NODE_ENV=development
-MONGO_URI=mongodb+srv://your_username:your_password@your_cluster.mongodb.net/proshop
-JWT_SECRET=your_jwt_secret_key
-PAYPAL_CLIENT_ID=your_paypal_client_id
+MONGO_URI=mongodb://127.0.0.1:27017/el_shop_app_local
+JWT_SECRET=<generate-a-unique-random-secret>
+PAYPAL_CLIENT_ID=test
 BACKEND_PORT=5000
 FRONTEND_PORT=3000
 ```
@@ -141,7 +144,7 @@ npm start
 ## 🔧 Environment Configuration
 
 ### Local Development
-- **Backend**: Uses `.env` file from root directory
+- **Backend**: Uses `.env.local` for local overrides, then `.env` and hosting environment variables
 - **Frontend**: Uses proxy configuration in `package.json`
 - **Database**: MongoDB Atlas (configured via MONGO_URI)
 

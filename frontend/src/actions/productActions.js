@@ -28,14 +28,14 @@ import { logout } from "../actions/userActions";
 // actioncreators. thunk to add in function within another function.
 
 export const listProducts =
-  (keyword = "", pageNumber = "") =>
+  (keyword = "", pageNumber = "", filters = {}) =>
   async (dispatch) => {
     try {
       dispatch({ type: PRODUCT_LIST_REQUEST });
 
-      const { data } = await axios.get(
-        `${apiConfig.API_BASE_URL}/api/products?keyword=${keyword}&pageNumber=${pageNumber}`
-      );
+      const { data } = await axios.get(`${apiConfig.API_BASE_URL}/api/products`, {
+        params: { keyword, pageNumber, ...filters },
+      });
 
       dispatch({
         type: PRODUCT_LIST_SUCCESS,

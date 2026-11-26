@@ -8,9 +8,13 @@ import generateToken from "../utils/generateToken.js";
 /// send back token to access protected routes later.
 const authUser = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
+  if (!email || !password) {
+    res.status(400);
+    throw new Error("Email and password are required");
+  }
 
   // find the user with email.
-  const user = await User.findOne({ email });
+  const user = await User.findOne({ email: email.trim().toLowerCase() });
 
   if (user && (await user.matchPassword(password))) {
     res.json({
@@ -32,9 +36,14 @@ const authUser = asyncHandler(async (req, res) => {
 /// send back token to access protected routes later.
 const registerUser = asyncHandler(async (req, res) => {
   const { name, email, password } = req.body;
+  if (!name || !email || !password || password.length < 6) {
+    res.status(400);
+    throw new Error("Name, valid email, and password of at least 6 characters are required");
+  }
 
   // find the user with email.
-  const userExists = await User.findOne({ email });
+  const normalizedEmail = email.trim().toLowerCase();
+  const userExists = await User.findOne({ email: normalizedEmail });
 
   if (userExists) {
     res.status(400);
@@ -44,7 +53,7 @@ const registerUser = asyncHandler(async (req, res) => {
   // use mongoose middleware to encrypt the password.
   const user = await User.create({
     name,
-    email,
+    email: normalizedEmail,
     password,
   });
 
@@ -71,7 +80,7 @@ const updateUserProfile = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id);
   if (user) {
     user.name = req.body.name || user.name;
-    user.email = req.body.email || user.email;
+    if (req.body.email) user.email = req.body.email.trim().toLowerCase();
     if (req.body.password) {
       user.password = req.body.password;
     }
@@ -113,7 +122,7 @@ const getUserProfile = asyncHandler(async (req, res) => {
 // @route   GET /api/users/
 // @access  Private/Admin
 const getUsers = asyncHandler(async (req, res) => {
-  const users = await User.find({});
+  const users = await User.find({}).select("-password");
   res.json(users);
 });
 
@@ -123,6 +132,10 @@ const getUsers = asyncHandler(async (req, res) => {
 const deleteUser = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id);
   if (user) {
+    if (user._id.toString() === req.user._id.toString()) {
+      res.status(400);
+      throw new Error("You cannot delete your own account");
+    }
     await user.remove();
     res.json({ message: "User removed" });
   } else {
@@ -152,8 +165,8 @@ const updateUser = asyncHandler(async (req, res) => {
   const user = await User.findById(req.params.id);
   if (user) {
     user.name = req.body.name || user.name;
-    user.email = req.body.email || user.email;
-    user.isAdmin = req.body.isAdmin || user.isAdmin;
+    if (req.body.email) user.email = req.body.email.trim().toLowerCase();
+    if (typeof req.body.isAdmin === "boolean") user.isAdmin = req.body.isAdmin;
 
     const updatedUser = await user.save();
 

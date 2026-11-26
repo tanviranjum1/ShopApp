@@ -12,6 +12,7 @@ const orderSchema = mongoose.Schema(
       required: true,
       ref: 'User',
     },
+    seedKey: { type: String, select: false },
     orderItems: [
       {
         name: { type: String, required: true },
@@ -34,6 +35,11 @@ const orderSchema = mongoose.Schema(
     paymentMethod: {
       type: String,
       required: true,
+    },
+    itemsPrice: {
+      type: Number,
+      required: true,
+      default: 0.0,
     },
     paymentResult: {
       id: { type: String },

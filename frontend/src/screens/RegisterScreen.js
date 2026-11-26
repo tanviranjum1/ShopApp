@@ -82,7 +82,7 @@ const RegisterScreen = ({ location, history }) => {
             value={confirmPassword}
           ></Form.Control>
         </Form.Group>
-        <Button type="submit" varaint="primary">
+        <Button type="submit" variant="primary">
           Register
         </Button>
       </Form>

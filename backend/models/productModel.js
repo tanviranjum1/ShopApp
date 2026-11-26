@@ -25,6 +25,7 @@ const productSchema = mongoose.Schema(
       required: true,
       ref: "User",
     },
+    seedKey: { type: String, select: false },
     name: {
       type: String,
       required: true,

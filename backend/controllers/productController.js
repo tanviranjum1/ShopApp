@@ -1,6 +1,8 @@
 import asyncHandler from "express-async-handler";
 import Product from "../models/productModel.js";
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 // // @desc    Fetch all products
 // // @route   GET /api/products
 // // @access  Public
@@ -54,7 +56,8 @@ import Product from "../models/productModel.js";
 // @access  Public
 const getProducts = asyncHandler(async (req, res) => {
   const pageSize = 12; // Increased page size to show more products
-  const page = Number(req.query.pageNumber) || 1;
+  const requestedPage = Number(req.query.pageNumber) || 1;
+  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
 
   // Build search criteria
   const searchCriteria = {};
@@ -62,7 +65,7 @@ const getProducts = asyncHandler(async (req, res) => {
   // Add keyword search if provided
   if (req.query.keyword) {
     searchCriteria.name = {
-      $regex: req.query.keyword,
+      $regex: escapeRegex(req.query.keyword),
       $options: "i",
     };
   }
@@ -70,7 +73,7 @@ const getProducts = asyncHandler(async (req, res) => {
   // Add category filter if provided
   if (req.query.category) {
     searchCriteria.category = {
-      $regex: req.query.category,
+      $regex: `^${escapeRegex(req.query.category)}$`,
       $options: "i",
     };
   }
@@ -78,9 +81,22 @@ const getProducts = asyncHandler(async (req, res) => {
   // Add brand filter if provided
   if (req.query.brand) {
     searchCriteria.brand = {
-      $regex: req.query.brand,
+      $regex: `^${escapeRegex(req.query.brand)}$`,
       $options: "i",
     };
+  }
+
+  const minPrice = Number(req.query.minPrice);
+  const maxPrice = Number(req.query.maxPrice);
+  if (Number.isFinite(minPrice) || Number.isFinite(maxPrice)) {
+    searchCriteria.price = {};
+    if (Number.isFinite(minPrice)) searchCriteria.price.$gte = minPrice;
+    if (Number.isFinite(maxPrice)) searchCriteria.price.$lte = maxPrice;
+  }
+
+  const minRating = Number(req.query.minRating);
+  if (Number.isFinite(minRating) && minRating > 0) {
+    searchCriteria.rating = { $gte: minRating };
   }
 
   const count = await Product.countDocuments({ ...searchCriteria });

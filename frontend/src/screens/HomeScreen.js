@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Col, Container, Button, Badge, Card } from "react-bootstrap";
@@ -9,15 +10,18 @@ import Paginate from "../components/Paginate";
 import ProductCarousel from "../components/ProductCarousel";
 import { listProducts } from "../actions/productActions";
 import Meta from "../components/Meta";
+import apiConfig from "../config";
 
 const HomeScreen = ({ match }) => {
   const keyword = match.params.keyword;
   const pageNumber = match.params.pageNumber || 1;
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [priceRange, setPriceRange] = useState([0, 1000]);
+  const [priceRange, setPriceRange] = useState([0, 10000]);
   const [selectedBrand, setSelectedBrand] = useState('all');
   const [selectedRating, setSelectedRating] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [brands, setBrands] = useState([]);
 
   const dispatch = useDispatch();
 
@@ -25,19 +29,28 @@ const HomeScreen = ({ match }) => {
   const { loading, error, products, page, pages } = productList;
 
   useEffect(() => {
-    // If a category is selected, use it as a keyword for server-side filtering
-    const searchKeyword = selectedCategory !== 'all' ? selectedCategory : keyword;
-    dispatch(listProducts(searchKeyword, pageNumber));
-  }, [dispatch, keyword, pageNumber, selectedCategory]);
+    dispatch(listProducts(keyword, pageNumber, {
+      category: selectedCategory === 'all' ? '' : selectedCategory,
+      brand: selectedBrand === 'all' ? '' : selectedBrand,
+      minPrice: priceRange[0],
+      maxPrice: priceRange[1],
+      minRating: selectedRating === 'all' ? '' : selectedRating,
+    }));
+  }, [dispatch, keyword, pageNumber, selectedCategory, selectedBrand, priceRange, selectedRating]);
 
-  // Update price range when products load
   useEffect(() => {
-    if (products && products.length > 0) {
-      const newMinPrice = Math.min(...products.map(p => p.price));
-      const newMaxPrice = Math.max(...products.map(p => p.price));
-      setPriceRange([newMinPrice, newMaxPrice]);
-    }
-  }, [products]);
+    let active = true;
+    Promise.all([
+      axios.get(`${apiConfig.API_BASE_URL}/api/products/categories`),
+      axios.get(`${apiConfig.API_BASE_URL}/api/products/brands`),
+    ]).then(([categoryResponse, brandResponse]) => {
+      if (active) {
+        setCategories(categoryResponse.data.filter((category) => category.toLowerCase() !== 'electronics'));
+        setBrands(brandResponse.data);
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   // Reset category filter if "Electronics" is selected (since this is an electronics shop)
   useEffect(() => {
@@ -46,28 +59,11 @@ const HomeScreen = ({ match }) => {
     }
   }, [selectedCategory]);
 
-  // Get unique categories, brands, and calculate price range from current products
-  const categories = products 
-    ? [...new Set(products.map(product => product.category))].filter(category => 
-        category.toLowerCase() !== 'electronics'
-      )
-    : [];
-  const brands = products ? [...new Set(products.map(product => product.brand))] : [];
-  const maxPrice = products && products.length > 0 ? Math.max(...products.map(p => p.price)) : 1000;
-  const minPrice = products && products.length > 0 ? Math.min(...products.map(p => p.price)) : 0;
+  const minPrice = 0;
+  const maxPrice = 10000;
 
   // Filter products based on selected criteria
-  const filteredProducts = products ? products.filter(product => {
-    const matchesCategory = selectedCategory === 'all' || 
-      (selectedCategory !== 'electronics' && product.category.toLowerCase().includes(selectedCategory.toLowerCase()));
-    const matchesBrand = selectedBrand === 'all' || 
-      product.brand.toLowerCase() === selectedBrand.toLowerCase();
-    const matchesPrice = product.price >= priceRange[0] && product.price <= priceRange[1];
-    const matchesRating = selectedRating === 'all' || 
-      (product.rating >= parseInt(selectedRating) && product.rating < parseInt(selectedRating) + 1);
-    
-    return matchesCategory && matchesBrand && matchesPrice && matchesRating;
-  }) : [];
+  const filteredProducts = products || [];
 
   const handleCategoryFilter = (category) => {
     setSelectedCategory(category);
@@ -85,7 +81,7 @@ const HomeScreen = ({ match }) => {
     setSelectedCategory('all');
     setSelectedBrand('all');
     setSelectedRating('all');
-    setPriceRange([minPrice || 0, maxPrice || 1000]);
+    setPriceRange([minPrice, maxPrice]);
   };
 
   return (
@@ -108,7 +104,7 @@ const HomeScreen = ({ match }) => {
                 <div className="stat-item">
                   <i className="fas fa-shipping-fast fa-2x mb-2"></i>
                   <div className="fw-bold">Free Shipping</div>
-                  <small>On orders over $50</small>
+                  <small>On orders over $100</small>
                 </div>
                 <div className="stat-item">
                   <i className="fas fa-shield-alt fa-2x mb-2"></i>
@@ -235,7 +231,7 @@ const HomeScreen = ({ match }) => {
                           min={minPrice}
                           max={maxPrice}
                           value={priceRange[1]}
-                          onChange={(e) => setPriceRange([priceRange[0], parseInt(e.target.value)])}
+                          onChange={(e) => setPriceRange([priceRange[0], Math.max(priceRange[0], Number(e.target.value))])}
                         />
                         <input
                           type="range"
@@ -243,7 +239,7 @@ const HomeScreen = ({ match }) => {
                           min={minPrice}
                           max={maxPrice}
                           value={priceRange[0]}
-                          onChange={(e) => setPriceRange([parseInt(e.target.value), priceRange[1]])}
+                          onChange={(e) => setPriceRange([Math.min(Number(e.target.value), priceRange[1]), priceRange[1]])}
                         />
                       </div>
                     </div>

@@ -1,37 +1,27 @@
-
-import bcrypt from 'bcryptjs'
-
-// create an array of 3 users one of them is admin. has to have the fields in the user model or else mongoose will not 
-// allow to insert into the database.
+// Local-only role fixtures. Passwords are generated and stored outside Git by
+// backend/seeder.js; never commit test credentials here.
 const users = [
-  {name: 'Admin User', email: 'npmle.com', password: bcrypt.hashSync('123456',10), isAdmin : true},
-  {name: 'John Doe', email: 'john@example.com', password: bcrypt.hashSync('123456',10), },
-  {name: 'Jane Doe', email: 'jane@example.com', password: bcrypt.hashSync('123456',10), },
-]
-
+  {
+    seedKey: 'local-admin',
+    role: 'admin',
+    name: 'Local Test Admin',
+    email: 'admin@el-shop.local',
+    isAdmin: true,
+  },
+  {
+    seedKey: 'local-customer-one',
+    role: 'user',
+    name: 'Amina Rahman',
+    email: 'amina@el-shop.local',
+    isAdmin: false,
+  },
+  {
+    seedKey: 'local-customer-two',
+    role: 'user',
+    name: 'Rafi Hasan',
+    email: 'rafi@el-shop.local',
+    isAdmin: false,
+  },
+];
 
 export default users;
-
-
-// import bcrypt from 'bcryptjs'
-
-// const users = [
-//   {
-//     name: 'Admin User',
-//     email: 'admin@example.com',
-//     password: bcrypt.hashSync('123456', 10),
-//     isAdmin: true,
-//   },
-//   {
-//     name: 'John Doe',
-//     email: 'john@example.com',
-//     password: bcrypt.hashSync('123456', 10),
-//   },
-//   {
-//     name: 'Jane Doe',
-//     email: 'Jane@example.com',
-//     password: bcrypt.hashSync('123456', 10),
-//   },
-// ]
-
-// export default users

@@ -55,7 +55,7 @@ const LoginScreen = ({ location, history }) => {
             value={password}
           ></Form.Control>
         </Form.Group>
-        <Button type="submit" varaint="primary">
+        <Button type="submit" variant="primary">
           Sign In
         </Button>
       </Form>

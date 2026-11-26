@@ -1,30 +1,56 @@
 import asyncHandler from "express-async-handler";
 import Order from "../models/orderModel.js";
+import Product from "../models/productModel.js";
+import { canAccessOrder, calculateOrderTotals, normalizeOrderItems } from "../utils/orderValidation.js";
 
 // @desc    Create new order
 // @route   POST /api/orders
 // @access  Private
 const addOrderitems = asyncHandler(async (req, res) => {
-  const {
-    orderItems,
-    shippingAddress,
-    paymentMethod,
-    itemsPrice,
-    taxPrice,
-    shippingPrice,
-    totalPrice,
-  } = req.body;
-
-  console.log('Creating order with user:', req.user);
-  console.log('Order data:', req.body);
-
-  if (orderItems && orderItems.length === 0) {
+  const { orderItems, shippingAddress, paymentMethod } = req.body;
+  if (!Array.isArray(orderItems) || orderItems.length === 0) {
     res.status(400);
     throw new Error("No order items");
-    return;
-  } else {
-    const order = new Order({
-      orderItems,
+  }
+
+  if (!shippingAddress || !shippingAddress.address || !shippingAddress.city ||
+      !shippingAddress.postalCode || !shippingAddress.country || !paymentMethod) {
+    res.status(400);
+    throw new Error("Shipping address and payment method are required");
+  }
+
+  const productIds = orderItems.map((item) => item.product);
+  if (productIds.some((id) => !id)) {
+    res.status(400);
+    throw new Error("Each order item must reference a product");
+  }
+  const products = await Product.find({ _id: { $in: productIds } });
+  let normalizedItems;
+  try {
+    normalizedItems = normalizeOrderItems(orderItems, products);
+  } catch (error) {
+    res.status(400);
+    throw error;
+  }
+  const { itemsPrice, shippingPrice, taxPrice, totalPrice } = calculateOrderTotals(normalizedItems);
+  const reservedItems = [];
+  let createdOrder;
+  try {
+    for (const item of normalizedItems) {
+      const reserved = await Product.findOneAndUpdate(
+        { _id: item.product, countInStock: { $gte: item.qty } },
+        { $inc: { countInStock: -item.qty } },
+        { new: true }
+      );
+      if (!reserved) {
+        const error = new Error(`Insufficient stock for ${item.name}`);
+        error.statusCode = 400;
+        throw error;
+      }
+      reservedItems.push(item);
+    }
+    createdOrder = await new Order({
+      orderItems: normalizedItems,
       user: req.user._id,
       shippingAddress,
       paymentMethod,
@@ -32,12 +58,18 @@ const addOrderitems = asyncHandler(async (req, res) => {
       taxPrice,
       shippingPrice,
       totalPrice,
+    }).save();
+  } catch (error) {
+    const rollbackResults = await Promise.allSettled(reservedItems.map((item) =>
+      Product.updateOne({ _id: item.product }, { $inc: { countInStock: item.qty } })
+    ));
+    rollbackResults.forEach((result) => {
+      if (result.status === "rejected") console.error("Failed to restore reserved product stock:", result.reason.message);
     });
-
-    const createdOrder = await order.save();
-
-    res.status(201).json(createdOrder);
+    if (error.statusCode) res.status(error.statusCode);
+    throw error;
   }
+  res.status(201).json(createdOrder);
 });
 
 // @desc    Get order by id
@@ -51,6 +83,10 @@ const getOrderById = asyncHandler(async (req, res) => {
   );
 
   if (order) {
+    if (!canAccessOrder(req.user, order)) {
+      res.status(403);
+      throw new Error("Not authorized to view this order");
+    }
     res.json(order);
   } else {
     res.status(404);
@@ -66,6 +102,18 @@ const updateOrderToPaid = asyncHandler(async (req, res) => {
   const order = await Order.findById(req.params.id);
 
   if (order) {
+    if (!req.user.isAdmin && order.user.toString() !== req.user._id.toString()) {
+      res.status(403);
+      throw new Error("Not authorized to pay for this order");
+    }
+    if (order.isPaid) {
+      res.status(400);
+      throw new Error("Order is already paid");
+    }
+    if (!req.body || !req.body.id || !req.body.status || !req.body.payer || !req.body.payer.email_address) {
+      res.status(400);
+      throw new Error("Invalid payment result");
+    }
     order.isPaid = true;
     order.paidAt = Date.now();
     order.paymentResult = {

@@ -113,7 +113,7 @@ const ProfileScreen = ({ history }) => {
                 value={confirmPassword}
               ></Form.Control>
             </Form.Group>
-            <Button type="submit" varaint="primary">
+            <Button type="submit" variant="primary">
               Update
             </Button>
           </Form>
