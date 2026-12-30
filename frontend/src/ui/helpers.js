@@ -5,7 +5,7 @@ export const money = (value) => new Intl.NumberFormat('en-US', {
 // The old checkout uses ?redirect=shipping; accept it without allowing external URLs.
 export const safeRedirect = (search, fallback = '/dashboard') => {
   const value = new URLSearchParams(search).get('redirect');
-  if (!value || /^[a-z][a-z\d+.-]*:/i.test(value) || /[\\\u0000-\u0020]/.test(value)) return fallback;
+  if (!value || /^[a-z][a-z\d+.-]*:/i.test(value) || Array.from(value).some((character) => character === '\\' || character.charCodeAt(0) <= 32)) return fallback;
   const path = value.startsWith('/') ? value : `/${value}`;
   if (path.startsWith('//') || /^\/(login|register)([/?#]|$)/i.test(path)) return fallback;
   return path;

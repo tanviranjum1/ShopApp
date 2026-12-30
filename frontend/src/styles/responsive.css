@@ -120,11 +120,11 @@
   .quick-add { width: 31px; height: 31px; }
   .stock-badge { top: auto; bottom: 5px; left: 5px; font-size: 8px; }
   .product-notice { font-size: 8px; min-height: 11px; }
-  .shop-note { padding: 16px; gap: 12px; flex-wrap: wrap; }
+  .shop-note { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 16px; gap: 12px; }
   .shop-note > div { flex: 1; min-width: 0; }
   .shop-note h3 { font-size: 14px; }
   .shop-note p { font-size: 10px; }
-  .shop-note > a { margin-left: 56px; font-size: 11px; }
+  .shop-note > a { grid-column: 2; margin-left: 0; font-size: 11px; }
   .auth-layout { grid-template-columns: 1fr; margin: 0 auto; border-radius: 12px; max-width: 440px; }
   .auth-story { display: none; }
   .auth-form-panel { padding: 22px; }

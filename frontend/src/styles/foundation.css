@@ -6,7 +6,7 @@
   --surface-soft: #eef3f0;
   --surface-hover: #e6eee9;
   --text: #182b24;
-  --muted: #61736a;
+  --muted: #586b61;
   --border: #dce5df;
   --primary: #0f766e;
   --primary-hover: #0b5e57;
@@ -60,7 +60,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: 24px; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; font-weight: 400; letter-spacing: 0; line-height: 1.55; -webkit-font-smoothing: antialiased; }
 button, input, select, textarea { font: inherit; }
 button, a, input, select, textarea, summary { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }

@@ -106,7 +106,12 @@ async function screenshot(page, name) {
     await document.fonts.ready;
   });
   await page.screenshot({ path: path.join(output, name + '.png'), fullPage: true, animations: 'disabled' });
-  report.screenshots.push({ name: name + '.png', viewport: page.viewportSize() });
+  report.screenshots.push({ name: name + '.png', viewport: page.viewportSize(), fullPage: true });
+  if (page.viewportSize().width < 681) {
+    const viewportName = name + '-viewport.png';
+    await page.screenshot({ path: path.join(output, viewportName), fullPage: false, animations: 'disabled' });
+    report.screenshots.push({ name: viewportName, viewport: page.viewportSize(), fullPage: false });
+  }
 }
 async function accessibility(page, name) {
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
@@ -136,6 +141,10 @@ async function noOverflow(page) {
   await open(phone, '/', '.product-card');
   await screenshot(phone, 'storefront-mobile-light');
   await accessibility(phone, 'storefront mobile light');
+  await phone.locator('#catalog').scrollIntoViewIfNeeded();
+  await phone.screenshot({ path: path.join(output, 'storefront-mobile-catalog.png'), animations: 'disabled' });
+  report.screenshots.push({ name: 'storefront-mobile-catalog.png', viewport: phone.viewportSize(), fullPage: false });
+  await phone.evaluate(() => window.scrollTo(0, 0));
   await check('responsive storefront has no page overflow at 320–1440px', async () => {
     for (const width of [320, 375, 390, 768, 1024, 1440]) { await shop.setViewportSize({ width, height: 1000 }); await noOverflow(shop); }
   });
@@ -248,6 +257,27 @@ async function noOverflow(page) {
     await shop.getByLabel('Search electronics').fill('no-such-product');
     await shop.getByRole('button', { name: 'Search products' }).click();
     await shop.getByRole('heading', { name: 'No matches just yet.' }).waitFor();
+  });
+  await check('account, registration and cart layouts work on narrow screens', async () => {
+    await open(phone, '/register', '#confirm-password');
+    await phone.locator('#name').fill('Test Customer');
+    await phone.locator('#email').fill('new@example.test');
+    await phone.locator('#password').fill('Test-password-42');
+    await phone.locator('#confirm-password').fill('Different-password-42');
+    await phone.getByRole('button', { name: 'Create account', exact: true }).click();
+    await phone.getByRole('alert').waitFor();
+    assert((await phone.getByRole('alert').innerText()).includes('do not match'));
+    await accessibility(phone, 'registration mobile light');
+    await noOverflow(phone);
+    await open(login, '/profile', '#profile-name');
+    assert.equal(await login.locator('#profile-name').inputValue(), customer.name);
+    await login.setViewportSize({ width: 390, height: 844 });
+    await accessibility(login, 'profile mobile light');
+    await noOverflow(login);
+    await open(shop, '/cart', '.cart-item');
+    await shop.setViewportSize({ width: 390, height: 844 });
+    await accessibility(shop, 'cart mobile light');
+    await noOverflow(shop);
   });
   await check('catalog errors and missing routes render useful recovery states', async () => {
     await open(shop, '/search/network-error', '[role="alert"]');

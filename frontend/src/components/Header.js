@@ -55,7 +55,7 @@ export default function Header() {
             {isAdmin(userInfo) && <Link to="/admin/dashboard"><Icon name="chart" size={17} /> Store dashboard</Link>}
             <button type="button" onClick={() => dispatch(logout())}><Icon name="logout" size={17} /> Sign out</button>
           </div>
-        </details> : <Link className="sign-in-link" to="/login"><Icon name="user" size={19} /><span>Sign in</span></Link>}
+        </details> : <Link className="sign-in-link" to="/login" aria-label="Sign in"><Icon name="user" size={19} /><span>Sign in</span></Link>}
       </div>
     </div>
     <div className="category-nav-wrap"><nav className="site-container category-nav" aria-label="Shop categories">
