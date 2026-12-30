@@ -1,75 +1,28 @@
-import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { Form, Button, Row, Col } from "react-bootstrap";
-import { useDispatch, useSelector } from "react-redux";
-import Message from "../components/Message";
-import Loader from "../components/Loader";
-import { login } from "../actions/userActions";
-import FormContainer from "../components/FormContainer";
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { login } from '../actions/userActions';
+import AuthLayout, { PasswordField } from '../components/AuthLayout';
+import Icon from '../components/Icon';
+import Meta from '../components/Meta';
+import { isAdmin, safeRedirect } from '../ui/helpers';
 
-const LoginScreen = ({ location, history }) => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
+export default function LoginScreen({ location, history }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const dispatch = useDispatch();
-
-  const userLogin = useSelector((state) => state.userLogin);
-  const { loading, error, userInfo } = userLogin;
-
-  const redirect = location.search ? location.search.split("=")[1] : "/";
-
-  // userInfo null if not loggedin.
-  useEffect(() => {
-    if (userInfo) {
-      history.push(redirect);
-    }
-  }, [history, userInfo, redirect]);
-
-  const submitHandler = (e) => {
-    e.preventDefault();
-    // DISPATCH LOGIN
-    dispatch(login(email, password));
-  };
-
-  return (
-    <FormContainer>
-      <h1>Sign In</h1>
-      {error && <Message variant="danger">{error}</Message>}
-      {loading && <Loader />}
-      <Form onSubmit={submitHandler}>
-        <Form.Group controlId="email">
-          <Form.Label>Email Address</Form.Label>
-          <Form.Control
-            type="email"
-            placeholder="Enter email"
-            onChange={(e) => setEmail(e.target.value)}
-            value={email}
-          ></Form.Control>
-        </Form.Group>
-        <Form.Group controlId="password">
-          <Form.Label>Password</Form.Label>
-          <Form.Control
-            type="password"
-            placeholder="Enter password"
-            onChange={(e) => setPassword(e.target.value)}
-            value={password}
-          ></Form.Control>
-        </Form.Group>
-        <Button type="submit" varaint="primary">
-          Sign In
-        </Button>
-      </Form>
-
-      <Row className="py-3">
-        <Col>
-          New Customer?{" "}
-          <Link to={redirect ? `/register?redirect=${redirect}` : "/register"}>
-            Register
-          </Link>
-        </Col>
-      </Row>
-    </FormContainer>
-  );
-};
-
-export default LoginScreen;
+  const { loading, error, userInfo } = useSelector((state) => state.userLogin);
+  const redirect = safeRedirect(location.search, isAdmin(userInfo) ? '/admin/dashboard' : '/dashboard');
+  useEffect(() => { if (userInfo) history.replace(redirect); }, [history, userInfo, redirect]);
+  return <><Meta title="Sign in · E-Shop" /><AuthLayout>
+    <p className="eyebrow">YOUR E-SHOP ACCOUNT</p><h1>Welcome back.</h1><p className="auth-subtitle">Good to see you. Sign in to pick up where you left off.</p>
+    {error && <div className="alert alert-danger" role="alert">{error}</div>}
+    <form onSubmit={(event) => { event.preventDefault(); dispatch(login(email.trim(), password)); }} aria-busy={Boolean(loading)}>
+      <div className="form-group"><label htmlFor="email">Email address</label><input id="email" name="email" className="form-control" type="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" maxLength={254} required /></div>
+      <PasswordField id="password" value={password} onChange={(event) => setPassword(event.target.value)} />
+      <button type="submit" className="btn btn-primary auth-submit" disabled={loading}>{loading ? <><span className="button-spinner" /> Signing in…</> : <>Sign in <Icon name="arrow" size={17} /></>}</button>
+    </form>
+    <div className="auth-register">New to E-Shop? <Link to={`/register${location.search ? `?redirect=${encodeURIComponent(safeRedirect(location.search))}` : ''}`}>Create an account <Icon name="arrow" size={14} /></Link></div>
+    <div className="auth-note"><Icon name="shield" size={17} /><p>Shopping or managing the store? Your account automatically opens the right workspace.</p></div>
+  </AuthLayout></>;
+}

@@ -1,184 +1,38 @@
-import React, { useState, useEffect } from "react";
-import { Table, Form, Button, Row, Col } from "react-bootstrap";
-import { LinkContainer } from "react-router-bootstrap";
-import { useDispatch, useSelector } from "react-redux";
-import Message from "../components/Message";
-import Loader from "../components/Loader";
-import { getUserDetails, updateUserProfile } from "../actions/userActions";
-import { listMyOrders } from "../actions/orderAction";
-import { USER_UPDATE_PROFILE_RESET } from "../constants/userConstant";
+import React, { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { getUserDetails, updateUserProfile } from '../actions/userActions';
+import { USER_UPDATE_PROFILE_RESET } from '../constants/userConstant';
+import { usePreferences } from '../context/Preferences';
+import { PasswordField } from '../components/AuthLayout';
+import { isAdmin } from '../ui/helpers';
+import Icon from '../components/Icon';
+import Meta from '../components/Meta';
 
-const ProfileScreen = ({ history }) => {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [message, setMessage] = useState(null);
-
+export default function ProfileScreen() {
   const dispatch = useDispatch();
-
-  const userDetails = useSelector((state) => state.userDetails);
-  const { loading, error, user } = userDetails;
-
-  // restrict if user not logged in.
-  const userLogin = useSelector((state) => state.userLogin);
-  const { userInfo } = userLogin;
-
-  // get success value
-  const userUpdateProfile = useSelector((state) => state.userUpdateProfile);
-  const { success } = userUpdateProfile;
-
-  // getorderlistmystate
-  const orderListMy = useSelector((state) => state.orderListMy);
-  const { loading: loadingOrders, error: errorOrders, orders } = orderListMy;
-
-  console.log(user);
-
-  // userInfo null if not loggedin.
-  useEffect(() => {
-    if (!userInfo) {
-      history.push("/login");
-    } else {
-      if (!user || !user.name || success) {
-        dispatch({ type: USER_UPDATE_PROFILE_RESET });
-        dispatch(getUserDetails("profile"));
-        dispatch(listMyOrders());
-      } else {
-        setName(user.name);
-        setEmail(user.email);
-      }
-    }
-  }, [dispatch, history, userInfo, user, success]);
-
-  const submitHandler = (e) => {
-    e.preventDefault();
-    // DISPATCH REGISTER
-    if (password !== confirmPassword) {
-      setMessage("Passwords do not match");
-    } else {
-      // DISPATCH UPDATE PROFILE
-      dispatch(updateUserProfile({ id: user._id, name, email, password }));
-    }
+  const { userInfo } = useSelector((state) => state.userLogin);
+  const { loading, error, user } = useSelector((state) => state.userDetails);
+  const { loading: saving, success, error: saveError } = useSelector((state) => state.userUpdateProfile);
+  const { theme, setTheme } = usePreferences();
+  const [name, setName] = useState(userInfo.name || '');
+  const [email, setEmail] = useState(userInfo.email || '');
+  const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [message, setMessage] = useState('');
+  const userId = userInfo._id;
+  useEffect(() => { dispatch({ type: USER_UPDATE_PROFILE_RESET }); dispatch(getUserDetails('profile')); }, [dispatch, userId]);
+  useEffect(() => { if (user && user._id === userId) { setName(user.name); setEmail(user.email); } }, [user, userId]);
+  useEffect(() => { if (success) { setPassword(''); setConfirmation(''); } }, [success]);
+  const submit = (event) => {
+    event.preventDefault();
+    if (!name.trim()) { setMessage('Please enter your name.'); return; }
+    if (password !== confirmation) { setMessage('Your passwords do not match.'); return; }
+    setMessage('');
+    dispatch(updateUserProfile({ name: name.trim(), email: email.trim(), ...(password ? { password } : {}) }));
   };
-
-  return (
-    <Row>
-      <Col md={3}>
-        <h2>User Profile</h2>
-        {message && <Message variant="danger">{message}</Message>}
-        {}
-        {success && <Message variant="success">Profile Updated</Message>}
-        {loading ? (
-          <Loader />
-        ) : error ? (
-          <Message variant="danger">{error}</Message>
-        ) : (
-          <Form onSubmit={submitHandler}>
-            <Form.Group controlId="name">
-              <Form.Label>Name</Form.Label>
-              <Form.Control
-                type="name"
-                placeholder="Enter name"
-                onChange={(e) => setName(e.target.value)}
-                value={name}
-              ></Form.Control>
-            </Form.Group>
-
-            <Form.Group controlId="email">
-              <Form.Label>Email Address</Form.Label>
-              <Form.Control
-                type="email"
-                placeholder="Enter email"
-                onChange={(e) => setEmail(e.target.value)}
-                value={email}
-              ></Form.Control>
-            </Form.Group>
-
-            <Form.Group controlId="password">
-              <Form.Label>Password</Form.Label>
-              <Form.Control
-                type="password"
-                placeholder="Enter password"
-                onChange={(e) => setPassword(e.target.value)}
-                value={password}
-              ></Form.Control>
-            </Form.Group>
-
-            <Form.Group controlId="confirmpassword">
-              <Form.Label>Confirm Password</Form.Label>
-              <Form.Control
-                type="password"
-                placeholder="Confirm password"
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                value={confirmPassword}
-              ></Form.Control>
-            </Form.Group>
-            <Button type="submit" varaint="primary">
-              Update
-            </Button>
-          </Form>
-        )}
-      </Col>
-      <Col md={9}>
-        <h2>My Orders</h2>
-        {loadingOrders ? (
-          <Loader />
-        ) : errorOrders ? (
-          <Message variant="danger">{errorOrders}</Message>
-        ) : (
-          <Table striped bordered hover responsive className="table-sm">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>DATE</th>
-                <th>TOTAL</th>
-                <th>PAID</th>
-                <th>DELIVERED</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders &&
-                orders.map((order) => (
-                  <tr key={order._id}>
-                    <td>{order._id}</td>
-                    <td>{order.createdAt.substring(0, 10)}</td>
-                    <td>{order.totalPrice}</td>
-                    <td>
-                      {order.isPaid ? (
-                        order.paidAt.substring(0, 10)
-                      ) : (
-                        <i
-                          className="fas fa-times"
-                          style={{ color: "red" }}
-                        ></i>
-                      )}
-                    </td>
-                    <td>
-                      {order.isDelivered ? (
-                        order.deliveredAt.substring(0, 10)
-                      ) : (
-                        <i
-                          className="fas fa-times"
-                          style={{ color: "red" }}
-                        ></i>
-                      )}
-                    </td>
-                    <td>
-                      <LinkContainer to={`/order/${order._id}`}>
-                        <Button className="btn-sm" variant="light">
-                          Details
-                        </Button>
-                      </LinkContainer>
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </Table>
-        )}
-      </Col>
-    </Row>
-  );
-};
-
-export default ProfileScreen;
+  return <><Meta title="Account settings · E-Shop" /><div className="section-heading"><div><p className="eyebrow">MY ACCOUNT / SETTINGS</p><h1>The details that matter<span className="heading-dot">.</span></h1><p>Keep your account feeling like you.</p></div><span className="pill">{isAdmin(userInfo) ? 'Administrator' : 'Customer'}</span></div>
+    <div className="settings-grid"><section className="panel settings-panel"><h2>Personal information</h2><p className="muted">Your name, email, and sign-in details.</p>{(message || error || saveError) && <div className="alert alert-danger" role="alert">{message || error || saveError}</div>}{success && <div className="alert alert-success" role="status">Your profile has been updated.</div>}
+      {loading ? <p role="status">Loading your details…</p> : <form onSubmit={submit} aria-busy={Boolean(saving)}><div className="form-group"><label htmlFor="profile-name">Full name</label><input id="profile-name" name="name" className="form-control" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} required /></div><div className="form-group"><label htmlFor="profile-email">Email address</label><input id="profile-email" name="email" className="form-control" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} required /></div><div className="form-divider" /><h3>Change password</h3><PasswordField id="profile-password" label="New password" value={password} onChange={(event) => setPassword(event.target.value)} required={false} autoComplete="new-password" minLength={8} help="Leave blank to keep your current password." /><PasswordField id="profile-confirmation" label="Confirm new password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} required={Boolean(password)} autoComplete="new-password" minLength={8} /><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}<Icon name="check" size={16} /></button></form>}
+    </section><section className="panel settings-panel"><span className="metric-icon"><Icon name="sun" size={21} /></span><h2 className="mt-3">Make it your own</h2><p className="muted">Choose a comfortable appearance. Your preference is saved on this device.</p><label htmlFor="profile-theme">Appearance</label><select id="profile-theme" className="form-control" value={theme} onChange={(event) => setTheme(event.target.value)}><option value="system">Use device setting</option><option value="light">Light</option><option value="dark">Dark</option></select><p className="field-help">Device setting follows your operating system automatically.</p></section></div>
+  </>;
+}

@@ -1,124 +1,50 @@
-import React, { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Card, Button, Badge } from 'react-bootstrap'
-import { useDispatch } from 'react-redux'
-import { addToCart } from '../actions/cartActions'
-import Rating from './Rating'
+import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { addToCart } from '../actions/cartActions';
+import { usePreferences } from '../context/Preferences';
+import { money } from '../ui/helpers';
+import Icon from './Icon';
 
-const Product = ({ product }) => {
-  const [isAdding, setIsAdding] = useState(false)
-  const dispatch = useDispatch()
-
-  const addToCartHandler = (e) => {
-    e.preventDefault()
-    setIsAdding(true)
-    dispatch(addToCart(product._id, 1))
-    setTimeout(() => setIsAdding(false), 1000)
-  }
-
-  const handleImageError = (e) => {
-    console.log('Image failed to load:', e.target.src);
-    e.target.style.display = 'none';
-    if (e.target.nextSibling) {
-      e.target.nextSibling.style.display = 'flex';
-    }
-  }
-
-  return (
-    <Card className='product-card h-100 fade-in'>
-      <div className="position-relative">
-        <Link to={`/product/${product._id}`}>
-          <Card.Img 
-            src={product.image} 
-            variant='top' 
-            className='product-image'
-            onError={handleImageError}
-            alt={product.name}
-          />
-          <div className="product-image-placeholder" style={{ 
-            display: 'none', 
-            height: '200px', 
-            backgroundColor: '#f8f9fa', 
-            alignItems: 'center', 
-            justifyContent: 'center',
-            color: '#6c757d'
-          }}>
-            <i className="fas fa-image fa-3x"></i>
-          </div>
-        </Link>
-        
-        {/* Stock Status Badge */}
-        {product.countInStock === 0 && (
-          <Badge bg="danger" className="position-absolute top-0 end-0 m-2">
-            Out of Stock
-          </Badge>
-        )}
-        
-        {/* Quick Add to Cart Button */}
-        {product.countInStock > 0 && (
-          <Button
-            variant="primary"
-            size="sm"
-            className="position-absolute bottom-0 start-0 m-2"
-            onClick={addToCartHandler}
-            disabled={isAdding}
-          >
-            {isAdding ? (
-              <>
-                <i className="fas fa-spinner fa-spin me-1"></i>
-                Adding...
-              </>
-            ) : (
-              <>
-                <i className="fas fa-cart-plus me-1"></i>
-                Quick Add
-              </>
-            )}
-          </Button>
-        )}
-      </div>
-
-      <Card.Body className='product-info d-flex flex-column'>
-        <Link to={`/product/${product._id}`} className="text-decoration-none">
-          <Card.Title className='product-title text-dark'>
-            {product.name}
-          </Card.Title>
-        </Link>
-
-        <div className="product-rating mb-2">
-          <Rating
-            value={product.rating}
-            text={`${product.numReviews} reviews`}
-          />
-        </div>
-
-        <div className="d-flex justify-content-between align-items-center mb-2">
-          <Card.Text className='product-price mb-0 price'>
-            ${product.price}
-          </Card.Text>
-          <Badge className="tech-badge">
-            {product.brand}
-          </Badge>
-        </div>
-
-        <Card.Text className='text-muted small mb-3 flex-grow-1'>
-          {product.description.length > 100 
-            ? `${product.description.substring(0, 100)}...` 
-            : product.description
-          }
-        </Card.Text>
-
-        <div className="product-actions mt-auto">
-          <Link to={`/product/${product._id}`} className="w-100">
-            <Button variant="outline-primary" className="w-100">
-              <i className="fas fa-eye me-1"></i>
-              View Details
-            </Button>
-          </Link>
-        </div>
-      </Card.Body>
-    </Card>
-  )
+export default function Product({ product, savedSnapshot = false }) {
+  const dispatch = useDispatch();
+  const { saved, toggleSaved } = usePreferences();
+  const { cartItems = [] } = useSelector((state) => state.cart);
+  const [pending, setPending] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [failedImage, setFailedImage] = useState(false);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = setTimeout(() => setNotice(''), 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  const isSaved = saved.some((item) => item._id === product._id);
+  const quantity = Number((cartItems.find((item) => item.product === product._id) || {}).qty) || 0;
+  const stock = Number(product.countInStock) || 0;
+  const atLimit = quantity >= stock;
+  const add = async () => {
+    if (pending || atLimit) return;
+    setPending(true);
+    try {
+      await dispatch(addToCart(product._id, quantity + 1));
+      if (mounted.current) setNotice('Added to your cart');
+    } catch (_) { if (mounted.current) setNotice('Could not add item. Please try again.'); }
+    finally { if (mounted.current) setPending(false); }
+  };
+  return <article className="product-card">
+    <div className="product-media">
+      <Link to={`/product/${product._id}`} className="product-image-link" aria-label={`View ${product.name}`}>
+        {product.image && !failedImage ? <img src={product.image} alt={product.name} loading="lazy" decoding="async" onError={() => setFailedImage(true)} /> : <span className="image-fallback"><Icon name="package" size={42} /><span>Image unavailable</span></span>}
+      </Link>
+      {stock === 0 && !savedSnapshot && <span className="stock-badge">Out of stock</span>}
+      <button type="button" className={`save-button ${isSaved ? 'is-saved' : ''}`} onClick={() => toggleSaved(product)} aria-pressed={isSaved} aria-label={`${isSaved ? 'Unsave' : 'Save'} ${product.name}`}><Icon name="heart" size={18} /></button>
+    </div>
+    <div className="product-info"><span className="product-brand">{product.brand || 'Electronics'}</span><h3><Link to={`/product/${product._id}`}>{product.name}</Link></h3>
+      <div className="product-rating"><Icon name="star" size={14} /><span>{Number(product.rating || 0).toFixed(1)}</span><span className="muted">({Number(product.numReviews) || 0} reviews)</span></div>
+      <div className="product-bottom"><strong className="product-price">{money(product.price)}</strong>{savedSnapshot ? <Link className="quick-add" to={`/product/${product._id}`} aria-label={`Check current price and availability for ${product.name}`}><Icon name="arrow" size={18} /></Link> : <button className="quick-add" type="button" onClick={add} disabled={pending || atLimit} aria-label={stock === 0 ? `${product.name} is out of stock` : atLimit ? `Maximum quantity of ${product.name} is in your cart` : `Add ${product.name} to cart`}>{pending ? <span className="button-spinner" /> : <Icon name={atLimit && stock > 0 ? 'check' : 'plus'} size={18} />}</button>}</div>
+      <span className="product-notice" role="status">{notice}</span>
+    </div>
+  </article>;
 }
-
-export default Product

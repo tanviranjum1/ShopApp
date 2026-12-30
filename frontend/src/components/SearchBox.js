@@ -1,32 +1,33 @@
-import React, { useState } from "react";
-import { Form, Button } from "react-bootstrap";
+import React, { useEffect, useRef, useState } from 'react';
+import { useHistory, useLocation } from 'react-router-dom';
+import Icon from './Icon';
 
-const SearchBox = ({ history }) => {
-  const [keyword, setKeyword] = useState("");
-
-  const submitHandler = (e) => {
-    e.preventDefault();
-    if (keyword.trim()) {
-      history.push(`/search/${keyword}`);
-    } else {
-      history.push("/");
-    }
-  };
-
-  return (
-    <Form onSubmit={submitHandler} inline>
-      <Form.Control
-        type="text"
-        name="q"
-        placeholder="Search Products..."
-        className="mr-sm-2 ml-sm-5"
-        onChange={(e) => setKeyword(e.target.value)}
-      ></Form.Control>
-      <Button type="submit" variant="outline-success" className="p-2">
-        Search
-      </Button>
-    </Form>
-  );
-};
-
-export default SearchBox;
+export default function SearchBox() {
+  const history = useHistory();
+  const location = useLocation();
+  const input = useRef(null);
+  const [keyword, setKeyword] = useState('');
+  useEffect(() => {
+    const match = location.pathname.match(/^\/search\/([^/]+)/);
+    try { setKeyword(match ? decodeURIComponent(match[1]) : ''); } catch (_) { setKeyword(''); }
+  }, [location.pathname]);
+  useEffect(() => {
+    const focusSearch = (event) => {
+      if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !/INPUT|TEXTAREA|SELECT/.test(event.target.tagName) && !event.target.isContentEditable) {
+        event.preventDefault();
+        input.current.focus();
+      }
+    };
+    window.addEventListener('keydown', focusSearch);
+    return () => window.removeEventListener('keydown', focusSearch);
+  }, []);
+  return <form className="search-box" role="search" onSubmit={(event) => {
+    event.preventDefault();
+    history.push(keyword.trim() ? `/search/${encodeURIComponent(keyword.trim())}` : '/#catalog');
+  }}>
+    <Icon name="search" size={18} />
+    <label htmlFor="site-search" className="sr-only">Search electronics</label>
+    <input ref={input} id="site-search" type="search" autoComplete="off" placeholder="Search your next upgrade…" value={keyword} onChange={(event) => setKeyword(event.target.value)} />
+    <button type="submit" className="search-submit" aria-label="Search products"><Icon name="arrow" size={17} /></button>
+  </form>;
+}

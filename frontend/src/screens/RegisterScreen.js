@@ -1,102 +1,40 @@
-import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
-import { Form, Button, Row, Col } from "react-bootstrap";
-import { useDispatch, useSelector } from "react-redux";
-import Message from "../components/Message";
-import Loader from "../components/Loader";
-import { register } from "../actions/userActions";
-import FormContainer from "../components/FormContainer";
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { register } from '../actions/userActions';
+import AuthLayout, { PasswordField } from '../components/AuthLayout';
+import Icon from '../components/Icon';
+import Meta from '../components/Meta';
+import { isAdmin, safeRedirect } from '../ui/helpers';
 
-const RegisterScreen = ({ location, history }) => {
-  const [name, setName] = useState("");
-
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [message, setMessage] = useState(null);
-
+export default function RegisterScreen({ location, history }) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [message, setMessage] = useState('');
   const dispatch = useDispatch();
-
-  const userRegister = useSelector((state) => state.userRegister);
-  const { loading, error, userInfo } = userRegister;
-
-  const redirect = location.search ? location.search.split("=")[1] : "/";
-
-  // userInfo null if not loggedin.
-  useEffect(() => {
-    if (userInfo) {
-      history.push(redirect);
-    }
-  }, [history, userInfo, redirect]);
-
-  const submitHandler = (e) => {
-    e.preventDefault();
-    // DISPATCH REGISTER
-    if (password !== confirmPassword) {
-      setMessage("Passwords do not match");
-    } else {
-      dispatch(register(name, email, password));
-    }
+  const { loading, error } = useSelector((state) => state.userRegister);
+  const { userInfo } = useSelector((state) => state.userLogin);
+  const redirect = safeRedirect(location.search, isAdmin(userInfo) ? '/admin/dashboard' : '/dashboard');
+  useEffect(() => { if (userInfo) history.replace(redirect); }, [history, userInfo, redirect]);
+  const submit = (event) => {
+    event.preventDefault();
+    if (!name.trim()) { setMessage('Please enter your name.'); return; }
+    if (password !== confirmation) { setMessage('Your passwords do not match. Please try again.'); return; }
+    setMessage('');
+    dispatch(register(name.trim(), email.trim(), password));
   };
-
-  return (
-    <FormContainer>
-      <h1>Sign Up</h1>
-      {message && <Message variant="danger">{message}</Message>}
-      {error && <Message variant="danger">{error}</Message>}
-      {loading && <Loader />}
-      <Form onSubmit={submitHandler}>
-        <Form.Group controlId="name">
-          <Form.Label>Name</Form.Label>
-          <Form.Control
-            type="name"
-            placeholder="Enter name"
-            onChange={(e) => setName(e.target.value)}
-            value={name}
-          ></Form.Control>
-        </Form.Group>
-        <Form.Group controlId="email">
-          <Form.Label>Email Address</Form.Label>
-          <Form.Control
-            type="email"
-            placeholder="Enter email"
-            onChange={(e) => setEmail(e.target.value)}
-            value={email}
-          ></Form.Control>
-        </Form.Group>
-        <Form.Group controlId="password">
-          <Form.Label>Password</Form.Label>
-          <Form.Control
-            type="password"
-            placeholder="Enter password"
-            onChange={(e) => setPassword(e.target.value)}
-            value={password}
-          ></Form.Control>
-        </Form.Group>
-        <Form.Group controlId="confirmpassword">
-          <Form.Label>Confirm Password</Form.Label>
-          <Form.Control
-            type="password"
-            placeholder="Confirm password"
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            value={confirmPassword}
-          ></Form.Control>
-        </Form.Group>
-        <Button type="submit" varaint="primary">
-          Register
-        </Button>
-      </Form>
-
-      <Row className="py-3">
-        <Col>
-          Have an account?{" "}
-          <Link to={redirect ? `/login?redirect=${redirect}` : "/login"}>
-            Login
-          </Link>
-        </Col>
-      </Row>
-    </FormContainer>
-  );
-};
-
-export default RegisterScreen;
+  return <><Meta title="Create an account · E-Shop" /><AuthLayout>
+    <p className="eyebrow">MAKE YOURSELF AT HOME</p><h1>Your next chapter in tech.</h1><p className="auth-subtitle">Create an account to check out and keep track of your orders.</p>
+    {(message || error) && <div className="alert alert-danger" role="alert">{message || error}</div>}
+    <form onSubmit={submit} aria-busy={Boolean(loading)}>
+      <div className="form-group"><label htmlFor="name">Full name</label><input id="name" name="name" className="form-control" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} required /></div>
+      <div className="form-group"><label htmlFor="email">Email address</label><input id="email" name="email" className="form-control" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} required /></div>
+      <PasswordField id="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" minLength={8} help="Use at least 8 characters." />
+      <PasswordField id="confirm-password" label="Confirm password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="new-password" minLength={8} />
+      <button type="submit" className="btn btn-primary auth-submit" disabled={loading}>{loading ? 'Creating your account…' : <>Create account <Icon name="arrow" size={17} /></>}</button>
+    </form>
+    <div className="auth-register">Already part of E-Shop? <Link to={`/login${location.search ? `?redirect=${encodeURIComponent(safeRedirect(location.search))}` : ''}`}>Sign in</Link></div>
+  </AuthLayout></>;
+}

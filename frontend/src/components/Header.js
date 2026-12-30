@@ -1,192 +1,72 @@
-import React from "react";
-import { Route } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { LinkContainer } from "react-router-bootstrap";
-import { Navbar, Nav, Container, NavDropdown, Badge } from "react-bootstrap";
-import { logout } from "../actions/userActions";
-import SearchBox from "./SearchBox";
+import React, { useEffect, useRef } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { logout } from '../actions/userActions';
+import { usePreferences } from '../context/Preferences';
+import { isAdmin } from '../ui/helpers';
+import Icon from './Icon';
+import SearchBox from './SearchBox';
 
-const Header = () => {
-  const dispatch = useDispatch();
-
-  const userLogin = useSelector((state) => state.userLogin);
-  const { userInfo } = userLogin;
-
-  const cart = useSelector((state) => state.cart);
-  const { cartItems } = cart;
-
-  const logoutHandler = () => {
-    dispatch(logout());
-  };
-
-  return (
-    <header>
-      <Navbar bg="dark" variant="dark" expand="lg" collapseOnSelect className="shadow-sm">
-        <Container>
-          <LinkContainer to="/">
-                         <Navbar.Brand className="fw-bold fs-4">
-               <i className="fas fa-microchip me-2"></i>
-               E-Shop
-             </Navbar.Brand>
-          </LinkContainer>
-          
-                     <Navbar.Toggle 
-             aria-controls="basic-navbar-nav" 
-             className="custom-toggle"
-             style={{
-               border: '3px solid #ffffff',
-               backgroundColor: 'rgba(255, 255, 255, 0.15)',
-               padding: '0.6rem 0.8rem',
-               borderRadius: '0.5rem',
-               boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)'
-             }}
-           />
-          <Navbar.Collapse id="basic-navbar-nav">
-            <Route render={({ history }) => <SearchBox history={history} />} />
-            
-            <Nav className="ms-auto align-items-center">
-              {/* Quick Actions */}
-              <div className="d-none d-lg-flex me-3">
-                <LinkContainer to="/search/phone" className="me-2">
-                  <Nav.Link className="btn btn-outline-light btn-sm">
-                    <i className="fas fa-mobile-alt me-1"></i>
-                    Phones
-                  </Nav.Link>
-                </LinkContainer>
-                <LinkContainer to="/search/laptop" className="me-2">
-                  <Nav.Link className="btn btn-outline-light btn-sm">
-                    <i className="fas fa-laptop me-1"></i>
-                    Laptops
-                  </Nav.Link>
-                </LinkContainer>
-                <LinkContainer to="/search/camera">
-                  <Nav.Link className="btn btn-outline-light btn-sm">
-                    <i className="fas fa-camera me-1"></i>
-                    Cameras
-                  </Nav.Link>
-                </LinkContainer>
-              </div>
-
-              {/* Cart with Badge */}
-              <LinkContainer to="/cart" className="me-3">
-                <Nav.Link className="position-relative">
-                  <i className="fas fa-shopping-cart fs-5"></i>
-                  {cartItems.length > 0 && (
-                    <Badge 
-                      bg="danger" 
-                      className="position-absolute top-0 start-100 translate-middle rounded-pill"
-                      style={{ fontSize: '0.7rem', minWidth: '18px', height: '18px' }}
-                    >
-                      {cartItems.reduce((acc, item) => acc + item.qty, 0)}
-                    </Badge>
-                  )}
-                  <span className="ms-1 d-none d-sm-inline">Cart</span>
-                </Nav.Link>
-              </LinkContainer>
-
-              {/* User Menu */}
-              {userInfo ? (
-                <NavDropdown 
-                  title={
-                    <span>
-                      <i className="fas fa-user-circle me-1"></i>
-                      {userInfo.name}
-                    </span>
-                  } 
-                  id="username"
-                  className="me-2"
-                >
-                  <LinkContainer to="/profile">
-                    <NavDropdown.Item>
-                      <i className="fas fa-user me-2"></i>
-                      Profile
-                    </NavDropdown.Item>
-                  </LinkContainer>
-                  <LinkContainer to="/orders">
-                    <NavDropdown.Item>
-                      <i className="fas fa-list me-2"></i>
-                      My Orders
-                    </NavDropdown.Item>
-                  </LinkContainer>
-                  <NavDropdown.Divider />
-                  <NavDropdown.Item onClick={logoutHandler}>
-                    <i className="fas fa-sign-out-alt me-2"></i>
-                    Logout
-                  </NavDropdown.Item>
-                </NavDropdown>
-              ) : (
-                <LinkContainer to="/login" className="me-2">
-                  <Nav.Link>
-                    <i className="fas fa-sign-in-alt me-1"></i>
-                    <span className="d-none d-sm-inline">Sign In</span>
-                  </Nav.Link>
-                </LinkContainer>
-              )}
-
-              {/* Admin Menu */}
-              {userInfo && userInfo.isAdmin && (
-                <NavDropdown 
-                  title={
-                    <span>
-                      <i className="fas fa-cog me-1"></i>
-                      Admin
-                    </span>
-                  } 
-                  id="adminmenu"
-                  className="me-2"
-                >
-                  <LinkContainer to="/admin/userlist">
-                    <NavDropdown.Item>
-                      <i className="fas fa-users me-2"></i>
-                      Users
-                    </NavDropdown.Item>
-                  </LinkContainer>
-                  <LinkContainer to="/admin/productlist">
-                    <NavDropdown.Item>
-                      <i className="fas fa-box me-2"></i>
-                      Products
-                    </NavDropdown.Item>
-                  </LinkContainer>
-                  <LinkContainer to="/admin/orderlist">
-                    <NavDropdown.Item>
-                      <i className="fas fa-list-alt me-2"></i>
-                      Orders
-                    </NavDropdown.Item>
-                  </LinkContainer>
-                </NavDropdown>
-              )}
-            </Nav>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
-
-      {/* Mobile Quick Actions */}
-      <div className="d-lg-none bg-light py-2 border-bottom">
-        <Container>
-          <div className="d-flex justify-content-between">
-            <LinkContainer to="/search/phone">
-              <Nav.Link className="btn btn-outline-primary btn-sm">
-                <i className="fas fa-mobile-alt me-1"></i>
-                Phones
-              </Nav.Link>
-            </LinkContainer>
-            <LinkContainer to="/search/laptop">
-              <Nav.Link className="btn btn-outline-primary btn-sm">
-                <i className="fas fa-laptop me-1"></i>
-                Laptops
-              </Nav.Link>
-            </LinkContainer>
-            <LinkContainer to="/search/camera">
-              <Nav.Link className="btn btn-outline-primary btn-sm">
-                <i className="fas fa-camera me-1"></i>
-                Cameras
-              </Nav.Link>
-            </LinkContainer>
-          </div>
-        </Container>
-      </div>
-    </header>
-  );
+export const Brand = () => <Link to="/" className="brand" aria-label="E-Shop home"><span className="brand-mark"><Icon name="bolt" size={22} /></span><span>E-Shop<span className="brand-dot">.</span></span></Link>;
+export const ThemeToggle = () => {
+  const { resolvedTheme, setTheme } = usePreferences();
+  const next = resolvedTheme === 'dark' ? 'light' : 'dark';
+  return <button type="button" className="icon-button" onClick={() => setTheme(next)} aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`}><Icon name={resolvedTheme === 'dark' ? 'sun' : 'moon'} /></button>;
 };
 
-export default Header;
+export default function Header() {
+  const dispatch = useDispatch();
+  const { pathname } = useLocation();
+  const { userInfo } = useSelector((state) => state.userLogin);
+  const { cartItems = [] } = useSelector((state) => state.cart);
+  const { saved } = usePreferences();
+  const menu = useRef(null);
+  const count = cartItems.reduce((total, item) => total + Number(item.qty), 0);
+  useEffect(() => { if (menu.current) menu.current.open = false; }, [pathname]);
+  useEffect(() => {
+    const close = (event) => {
+      if (menu.current && (event.key === 'Escape' || (event.type === 'pointerdown' && !menu.current.contains(event.target)))) {
+        const wasOpen = menu.current.open;
+        menu.current.open = false;
+        if (wasOpen && event.key === 'Escape') menu.current.querySelector('summary').focus();
+      }
+    };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', close); };
+  }, []);
+  return <header className="site-header">
+    <a className="skip-link" href="#main-content">Skip to content</a>
+    <div className="announcement"><div className="site-container"><span><span className="status-dot" /> A little smarter. A little more everyday.</span><Link to="/#catalog">Find your next upgrade <Icon name="arrow" size={13} /></Link></div></div>
+    <div className="site-container header-main">
+      <Brand />
+      <SearchBox />
+      <div className="header-actions">
+        <ThemeToggle />
+        <Link to="/saved" className="icon-button desktop-action" aria-label={`Saved items, ${saved.length}`} title="Saved items"><Icon name="heart" />{saved.length > 0 && <span className="count-badge">{saved.length}</span>}</Link>
+        <Link to="/cart" className="icon-button cart-link" aria-label={`Cart, ${count} items`} title="Shopping cart"><Icon name="cart" />{count > 0 && <span className="count-badge">{count}</span>}</Link>
+        {userInfo ? <details className="account-menu" ref={menu}>
+          <summary><span className="avatar avatar-small">{(userInfo.name || 'U').charAt(0).toUpperCase()}</span><span className="account-label">{(userInfo.name || 'Account').split(' ')[0]}</span><Icon name="down" size={14} /></summary>
+          <div className="account-dropdown">
+            <div className="dropdown-identity"><strong>{userInfo.name}</strong><small>{isAdmin(userInfo) ? 'Administrator' : 'Customer account'}</small></div>
+            <Link to="/dashboard"><Icon name="grid" size={17} /> My dashboard</Link>
+            <Link to="/orders"><Icon name="package" size={17} /> My orders</Link>
+            <Link to="/profile"><Icon name="settings" size={17} /> Account settings</Link>
+            {isAdmin(userInfo) && <Link to="/admin/dashboard"><Icon name="chart" size={17} /> Store dashboard</Link>}
+            <button type="button" onClick={() => dispatch(logout())}><Icon name="logout" size={17} /> Sign out</button>
+          </div>
+        </details> : <Link className="sign-in-link" to="/login"><Icon name="user" size={19} /><span>Sign in</span></Link>}
+      </div>
+    </div>
+    <div className="category-nav-wrap"><nav className="site-container category-nav" aria-label="Shop categories">
+      <NavLink exact to="/" activeClassName="is-active"><Icon name="grid" size={16} /> All tech</NavLink>
+      <NavLink to="/search/phone" activeClassName="is-active">Phones</NavLink>
+      <NavLink to="/search/laptop" activeClassName="is-active">Laptops</NavLink>
+      <NavLink to="/search/headphone" activeClassName="is-active">Audio</NavLink>
+      <NavLink to="/search/playstation" activeClassName="is-active">Gaming</NavLink>
+      <NavLink to="/search/camera" activeClassName="is-active">Cameras</NavLink>
+      <NavLink to="/search/mouse" activeClassName="is-active">Accessories</NavLink>
+      {isAdmin(userInfo) ? <NavLink to="/admin/dashboard" className="nav-end" activeClassName="is-active">Store workspace <Icon name="arrow" size={14} /></NavLink> : <span className="nav-end nav-caption">Your everyday, upgraded.</span>}
+    </nav></div>
+  </header>;
+}
