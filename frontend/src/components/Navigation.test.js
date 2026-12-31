@@ -3,7 +3,7 @@ import { render, cleanup, fireEvent } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { createStore } from 'redux';
 import { MemoryRouter, Route, Switch, useLocation } from 'react-router-dom';
-import { PrivateRoute } from './Navigation';
+import { MobileNav, PrivateRoute } from './Navigation';
 import { PasswordField } from './AuthLayout';
 
 afterEach(cleanup);
@@ -38,4 +38,23 @@ test('password visibility has an accessible, non-submitting control', () => {
   fireEvent.click(show);
   expect(view.getByLabelText('Password').type).toBe('text');
   expect(view.getByLabelText('Hide password').getAttribute('aria-pressed')).toBe('true');
+});
+
+function mobileLinks(path, userInfo) {
+  const store = createStore(() => ({ userLogin: { userInfo }, cart: { cartItems: [] } }));
+  return render(<Provider store={store}><MemoryRouter initialEntries={[path]}><MobileNav /></MemoryRouter></Provider>);
+}
+
+test('the store dock gives admins direct access to management screens', () => {
+  const view = mobileLinks('/admin/product/123/edit', { isAdmin: true });
+  expect(view.getByText('Products').closest('a').getAttribute('aria-current')).toBe('page');
+  expect(view.getByText('Customers').closest('a').getAttribute('href')).toBe('/admin/userlist');
+  expect(view.getByText('Shop').closest('a').getAttribute('href')).toBe('/');
+});
+
+test('the storefront dock keeps shopping controls for customers', () => {
+  const view = mobileLinks('/', { isAdmin: false });
+  expect(view.queryByText('Customers')).toBeNull();
+  expect(view.getByText('Account').closest('a').getAttribute('href')).toBe('/dashboard');
+  expect(view.getByText('Cart').closest('a').getAttribute('href')).toBe('/cart');
 });

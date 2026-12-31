@@ -1,16 +1,16 @@
-# E-Shop UI: Circuit
+# E-Shop UI — Signal
 
 A compact electronics storefront built on the existing React 16, React Router 5,
 Redux and React Bootstrap application. No production dependency or API contract
-has been replaced. The book-shop reference informed density and design-token
-structure; this implementation has its own electronics identity and components.
+has been replaced. A compact gaming banner leaves room for products and prices
+on the first screen. Admin pages switch the mobile dock to store management.
 
 ## Design system
 
-- Graphite text, teal actions (`#0f766e`), sage surfaces and restrained lime accents.
+- Navy surfaces, electric blue controls, mint highlights and orange calls to action.
 - Semantic light/dark variables in `frontend/src/styles/`, imported by `frontend/src/index.css`; 4px spacing foundation,
   1240px content limit, consistent controls, product cards and panel spacing.
-- System-first sans-serif typography (Inter when installed), no blocking font download.
+- Locally hosted DM Sans and Space Grotesk variable fonts with system fallbacks.
 - New chrome uses inline SVG icons rather than an external icon font. The existing
   Font Awesome stylesheet remains for legacy product, checkout and CRUD screens.
 - Two product columns on phones; four on desktop. Category and workspace navigation

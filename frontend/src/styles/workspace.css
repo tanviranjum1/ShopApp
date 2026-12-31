@@ -1,19 +1,6 @@
 /* Sign in / registration */
 .back-link { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 600; margin-bottom: 20px; min-height: 30px; }
 .auth-layout { display: grid; grid-template-columns: .95fr 1fr; max-width: 1000px; margin: 16px auto; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); overflow: hidden; box-shadow: var(--shadow); }
-.auth-story { background: #172f25; color: #e3eedf; padding: 38px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-.auth-story .eyebrow { color: #b5cdb6; font-size: 9px; margin-bottom: 24px; }
-.auth-story h2 { color: #f1f5e9; font-size: 43px; line-height: 1.12; letter-spacing: -.05em; font-weight: 550; margin-bottom: 22px; }
-.auth-story h2 span { color: #d1eaa4; }
-.auth-story > p { font-size: 12px; color: #b7cabb; max-width: 280px; line-height: 1.8; }
-.auth-art { flex: 1; min-height: 178px; position: relative; max-width: 320px; width: 100%; margin: 0 auto; }
-.art-orbit { position: absolute; left: 18%; top: 4%; width: 185px; height: 185px; border: 1px solid #486045; border-radius: 50%; }
-.orbit-two { transform: scale(1.35); opacity: .5; }
-.art-tile { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 18px; box-shadow: 0 10px 20px #07160e44; border: 1px solid #5e7958; }
-.tile-phone { left: 10%; top: 30px; width: 104px; height: 130px; transform: rotate(-12deg); background: #c8d8b2; color: #345239; }
-.tile-audio { right: 8%; top: 65px; width: 120px; height: 110px; transform: rotate(12deg); background: #34553e; color: #d5edaf; }
-.art-mini { position: absolute; width: 43px; height: 43px; display: flex; align-items: center; justify-content: center; top: 10px; right: 15%; background: #d6e9a8; color: #304e25; border-radius: 13px; transform: rotate(10deg); }
-.auth-story-foot { display: flex; align-items: center; gap: 9px; border-top: 1px solid #3b5341; padding-top: 20px; margin-top: 32px; color: #c4d7c2; font-size: 10px; }
 .auth-form-panel { padding: 30px 40px 34px; }
 .auth-form-panel .back-link { margin-bottom: 26px; }
 .auth-form-panel h1 { font-size: 30px; margin-bottom: 12px; }
@@ -62,10 +49,10 @@
 .panel-heading > .ui-icon { color: var(--primary); }
 .bar-chart { display: flex; align-items: end; gap: 20px; height: 138px; margin: 8px 24px 38px; border-bottom: 1px solid var(--border); background: repeating-linear-gradient(to top, transparent, transparent 44px, var(--border) 45px, transparent 46px); }
 .chart-column { height: 100%; flex: 1; display: flex; align-items: end; justify-content: center; position: relative; }
-.chart-bar { display: block; width: 100%; max-width: 40px; min-height: 0; border-radius: 5px 5px 0 0; background: #b9d9c8; }
-.latest-bar { background: #387b5b; }
-[data-theme='dark'] .chart-bar { background: #43674f; }
-[data-theme='dark'] .latest-bar { background: #c6e6a6; }
+.chart-bar { display: block; width: 100%; max-width: 40px; min-height: 0; border-radius: 5px 5px 0 0; background: #a9c1ff; }
+.latest-bar { background: #244fe2; }
+[data-theme='dark'] .chart-bar { background: #415e99; }
+[data-theme='dark'] .latest-bar { background: #77f0d4; }
 .chart-label { position: absolute; bottom: -25px; color: var(--muted); font-size: 10px; }
 .chart-footnote { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px 17px; color: var(--muted); font-size: 10px; }
 .chart-footnote span { display: inline-flex; align-items: center; gap: 6px; }
@@ -110,7 +97,7 @@
 .cart-items { overflow: hidden; }
 .cart-item { display: grid; grid-template-columns: 105px minmax(0, 1fr) auto; gap: 20px; padding: 24px; align-items: center; border-bottom: 1px solid var(--border); }
 .cart-item:last-child { border-bottom: 0; }
-.cart-item-image { display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #f3f5f2; overflow: hidden; height: 105px; }
+.cart-item-image { display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #eef2fc; overflow: hidden; height: 105px; }
 .cart-item-image img { object-fit: contain; max-height: 100%; mix-blend-mode: multiply; }
 .cart-item h2 { font-size: 14px; line-height: 1.5; margin-bottom: 5px; }
 .cart-item-info > .muted { font-size: 11px; }

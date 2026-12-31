@@ -33,7 +33,7 @@ export function PreferencesProvider({ children }) {
     document.documentElement.dataset.theme = resolvedTheme;
     document.documentElement.style.colorScheme = resolvedTheme;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = resolvedTheme === 'dark' ? '#101816' : '#f4f6f5';
+    if (meta) meta.content = resolvedTheme === 'dark' ? '#0b1021' : '#f4f6fc';
     write('eshop-theme', theme);
   }, [theme, resolvedTheme]);
   useEffect(() => { write('eshop-saved', saved); }, [saved]);

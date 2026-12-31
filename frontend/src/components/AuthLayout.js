@@ -4,12 +4,11 @@ import Icon from './Icon';
 
 export default function AuthLayout({ children }) {
   return <section className="auth-layout">
-    <aside className="auth-story">
-      <span className="eyebrow">YOUR EVERYDAY TECH, TOGETHER</span>
-      <h2>A smarter space<br />for your next<br /><span>upgrade.</span></h2>
-      <p>Keep your orders, your favourites, and your next great find in one place.</p>
-      <div className="auth-art" aria-hidden="true"><div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" /><div className="art-tile tile-phone"><Icon name="phone" size={68} /></div><div className="art-tile tile-audio"><Icon name="headphones" size={58} /></div><div className="art-mini"><Icon name="bolt" size={24} /></div></div>
-      <div className="auth-story-foot"><Icon name="shield" size={19} /><span>One sign-in. The right workspace.</span></div>
+    <aside className="auth-story signal">
+      <span className="eyebrow"><Icon name="bolt" size={17} /> E-Shop</span>
+      <h2>Your gear.<br /><span>Your space.</span></h2>
+      <p>Track deliveries, revisit saved products and manage your account.</p>
+      <img src="/pad.svg" width="420" height="224" alt="" />
     </aside>
     <div className="auth-form-panel"><Link className="back-link" to="/"><Icon name="back" size={16} /> Back to the shop</Link>{children}</div>
   </section>;

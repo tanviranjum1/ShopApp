@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f4f6f5" />
+    <meta name="theme-color" content="#f4f6fc" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Find your next everyday upgrade. Shop electronics, save your favourites, and manage your orders with E-Shop." />
     <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/brand.svg" />
@@ -18,7 +18,7 @@
         var dark = theme === 'dark' || (theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-        document.querySelector('meta[name="theme-color"]').content = dark ? '#101816' : '#f4f6f5';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#0b1021' : '#f4f6fc';
       })();
     </script>
     <!-- Retained for legacy checkout/admin screens. New UI uses local SVG icons. -->

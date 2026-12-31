@@ -15,7 +15,7 @@ export default function LoginScreen({ location, history }) {
   const redirect = safeRedirect(location.search, isAdmin(userInfo) ? '/admin/dashboard' : '/dashboard');
   useEffect(() => { if (userInfo) history.replace(redirect); }, [history, userInfo, redirect]);
   return <><Meta title="Sign in · E-Shop" /><AuthLayout>
-    <p className="eyebrow">YOUR E-SHOP ACCOUNT</p><h1>Welcome back.</h1><p className="auth-subtitle">Good to see you. Sign in to pick up where you left off.</p>
+    <p className="eyebrow">ACCOUNT ACCESS</p><h1>Welcome back.</h1><p className="auth-subtitle">Sign in with your E-Shop account.</p>
     {error && <div className="alert alert-danger" role="alert">{error}</div>}
     <form onSubmit={(event) => { event.preventDefault(); dispatch(login(email.trim(), password)); }} aria-busy={Boolean(loading)}>
       <div className="form-group"><label htmlFor="email">Email address</label><input id="email" name="email" className="form-control" type="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" maxLength={254} required /></div>
@@ -23,6 +23,6 @@ export default function LoginScreen({ location, history }) {
       <button type="submit" className="btn btn-primary auth-submit" disabled={loading}>{loading ? <><span className="button-spinner" /> Signing in…</> : <>Sign in <Icon name="arrow" size={17} /></>}</button>
     </form>
     <div className="auth-register">New to E-Shop? <Link to={`/register${location.search ? `?redirect=${encodeURIComponent(safeRedirect(location.search))}` : ''}`}>Create an account <Icon name="arrow" size={14} /></Link></div>
-    <div className="auth-note"><Icon name="shield" size={17} /><p>Shopping or managing the store? Your account automatically opens the right workspace.</p></div>
+    <div className="auth-note"><Icon name="shield" size={17} /><p>Customers and store admins use the same sign-in.</p></div>
   </AuthLayout></>;
 }

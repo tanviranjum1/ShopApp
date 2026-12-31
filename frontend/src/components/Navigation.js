@@ -43,12 +43,27 @@ export function MobileNav() {
   const { userInfo } = useSelector((state) => state.userLogin);
   const { cartItems = [] } = useSelector((state) => state.cart);
   const count = cartItems.reduce((total, item) => total + Number(item.qty), 0);
+  const { pathname } = useLocation();
+  if (isAdmin(userInfo) && pathname.startsWith('/admin')) {
+    return <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+      <NavLink exact to="/"><Icon name="home" /><span>Shop</span></NavLink>
+      {accountLinks(userInfo, true).filter(item => item.to.startsWith('/admin/')).map(item =>
+        <NavLink key={item.to} to={item.to} isActive={(_, location) =>
+          location.pathname === item.to || location.pathname.startsWith(item.to + '/') ||
+          (item.to.endsWith('list') && location.pathname.startsWith(item.to.slice(0, -4) + '/'))
+        }><Icon name={item.icon} /><span>{item.label === 'Overview' ? 'Workspace' : item.label}</span></NavLink>
+      )}
+    </nav>;
+  }
   const account = !userInfo ? '/login' : isAdmin(userInfo) ? '/admin/dashboard' : '/dashboard';
   return <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
     <NavLink exact to="/" isActive={(_, location) => location.pathname === '/' && !location.hash}><Icon name="home" /><span>Shop</span></NavLink>
     <NavLink to="/#catalog" isActive={(_, location) => location.pathname.startsWith('/search') || location.hash === '#catalog'}><Icon name="grid" /><span>Explore</span></NavLink>
     <NavLink to="/saved"><Icon name="heart" /><span>Saved</span></NavLink>
-    <NavLink to="/cart" aria-label={`Cart, ${count} items`}><span className="mobile-icon"><Icon name="cart" />{count > 0 && <span className="count-badge">{count}</span>}</span><span>Cart</span></NavLink>
+    <NavLink to="/cart">
+      <span className="mobile-icon" aria-hidden="true"><Icon name="cart" />{count > 0 && <span className="count-badge">{count}</span>}</span>
+      <span>Cart<span className="sr-only">, {count} {count === 1 ? 'item' : 'items'}</span></span>
+    </NavLink>
     <NavLink to={account} isActive={(_, location) => /^\/(admin|dashboard|orders|profile|login|register)(\/|$)/.test(location.pathname)}><Icon name={isAdmin(userInfo) ? 'chart' : 'user'} /><span>{isAdmin(userInfo) ? 'Workspace' : 'Account'}</span></NavLink>
   </nav>;
 }

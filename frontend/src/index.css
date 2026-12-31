@@ -1,5 +1,6 @@
-/* Circuit design system. Bootstrap compatibility is defined in foundation. */
+/* Signal design system. Bootstrap compatibility is defined in foundation. */
 @import "./styles/foundation.css";
 @import "./styles/storefront.css";
 @import "./styles/workspace.css";
 @import "./styles/responsive.css";
+@import "./styles/signal.css";

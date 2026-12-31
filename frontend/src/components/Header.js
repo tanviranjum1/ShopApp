@@ -37,7 +37,6 @@ export default function Header() {
   }, []);
   return <header className="site-header">
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <div className="announcement"><div className="site-container"><span><span className="status-dot" /> A little smarter. A little more everyday.</span><Link to="/#catalog">Find your next upgrade <Icon name="arrow" size={13} /></Link></div></div>
     <div className="site-container header-main">
       <Brand />
       <SearchBox />
@@ -60,13 +59,13 @@ export default function Header() {
     </div>
     <div className="category-nav-wrap"><nav className="site-container category-nav" aria-label="Shop categories">
       <NavLink exact to="/" activeClassName="is-active"><Icon name="grid" size={16} /> All tech</NavLink>
-      <NavLink to="/search/phone" activeClassName="is-active">Phones</NavLink>
-      <NavLink to="/search/laptop" activeClassName="is-active">Laptops</NavLink>
-      <NavLink to="/search/headphone" activeClassName="is-active">Audio</NavLink>
-      <NavLink to="/search/playstation" activeClassName="is-active">Gaming</NavLink>
-      <NavLink to="/search/camera" activeClassName="is-active">Cameras</NavLink>
-      <NavLink to="/search/mouse" activeClassName="is-active">Accessories</NavLink>
-      {isAdmin(userInfo) ? <NavLink to="/admin/dashboard" className="nav-end" activeClassName="is-active">Store workspace <Icon name="arrow" size={14} /></NavLink> : <span className="nav-end nav-caption">Your everyday, upgraded.</span>}
+      <NavLink to="/search/phone" activeClassName="is-active"><Icon name="phone" size={16} /> Phones</NavLink>
+      <NavLink to="/search/laptop" activeClassName="is-active"><Icon name="laptop" size={16} /> Laptops</NavLink>
+      <NavLink to="/search/headphone" activeClassName="is-active"><Icon name="headphones" size={16} /> Audio</NavLink>
+      <NavLink to="/search/playstation" activeClassName="is-active"><Icon name="gamepad" size={16} /> Gaming</NavLink>
+      <NavLink to="/search/camera" activeClassName="is-active"><Icon name="camera" size={16} /> Cameras</NavLink>
+      <NavLink to="/search/mouse" activeClassName="is-active"><Icon name="settings" size={16} /> Accessories</NavLink>
+      {isAdmin(userInfo) ? <NavLink to="/admin/dashboard" className="nav-end" activeClassName="is-active">Store workspace <Icon name="arrow" size={14} /></NavLink> : userInfo ? <NavLink to="/dashboard" className="nav-end">My dashboard <Icon name="arrow" size={14} /></NavLink> : null}
     </nav></div>
   </header>;
 }
