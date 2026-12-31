@@ -1,6 +1,5 @@
 import React, { useEffect } from "react";
-import { LinkContainer } from "react-router-bootstrap";
-import { Table, Button } from "react-bootstrap";
+import Directory, { Actions } from "../components/Directory";
 import { useDispatch, useSelector } from "react-redux";
 import Message from "../components/Message";
 import Loader from "../components/Loader";
@@ -16,15 +15,14 @@ const UserListScreen = ({ history }) => {
   const { userInfo } = userLogin;
 
   const userDelete = useSelector((state) => state.userDelete);
-  const { success: successDelete } = userDelete;
+  const { success: successDelete, error: errorDelete } = userDelete;
 
   const deleteHandler = (id) => {
-    if (window.confirm("Are you sure?")) {
+    if (window.confirm("Delete this user? This cannot be undone.")) {
       dispatch(deleteUser(id));
     }
   };
 
-  // want list users to reload when delete success.
   useEffect(() => {
     if (userInfo && userInfo.isAdmin) {
       dispatch(listUsers());
@@ -33,62 +31,20 @@ const UserListScreen = ({ history }) => {
     }
   }, [dispatch, history, successDelete, userInfo]);
 
+  if (loading) return <Loader />;
+  if (error) return <Message variant="danger">{error}</Message>;
+
   return (
     <>
-      <h1>Users</h1>
-      {loading ? (
-        <Loader />
-      ) : error ? (
-        <Message variant="danger">{error}</Message>
-      ) : (
-        <Table striped bordered hover responsive className="table-sm">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>NAME</th>
-              <th>EMAIL</th>
-              <th>ADMIN</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {users &&
-              users.map((user) => (
-                <tr key={user._id}>
-                  <td>{user._id}</td>
-                  <td>{user.name}</td>
-                  <td>
-                    <a href={`mailto:${user.email}`}>{user.email}</a>
-                  </td>
-                  <td>
-                    {user.isAdmin ? (
-                      <i
-                        className="fas fa-check"
-                        style={{ color: "green" }}
-                      ></i>
-                    ) : (
-                      <i className="fas fa-times" style={{ color: "read" }}></i>
-                    )}
-                  </td>
-                  <td>
-                    <LinkContainer to={`user/${user._id}/edit`}>
-                      <Button variant="light" className="btn-sm">
-                        <i className="fas fa-edit"></i>
-                      </Button>
-                    </LinkContainer>
-                    <Button
-                      variant="danger"
-                      className="btn-sm"
-                      onClick={() => deleteHandler(user._id)}
-                    >
-                      <i className="fas fa-trash"></i>
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-          </tbody>
-        </Table>
-      )}
+      {errorDelete && <Message variant="danger">{errorDelete}</Message>}
+      <Directory title="Customers" rows={users} placeholder="Search customers"
+        searchable={u => [u.name, u.email, u._id]}
+        columns={[
+          ['Name', u => <><strong>{u.name}</strong><small>{u._id}</small></>],
+          ['Email', u => <a href={`mailto:${u.email}`}>{u.email}</a>],
+          ['Role', u => <span className="pill">{u.isAdmin ? 'Administrator' : 'Customer'}</span>],
+          ['Actions', u => <Actions to={`/admin/user/${u._id}/edit`} record={u} remove={deleteHandler}/>]
+        ]}/>
     </>
   );
 };

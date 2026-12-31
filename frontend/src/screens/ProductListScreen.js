@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
-import { LinkContainer } from "react-router-bootstrap";
-import { Table, Button, Row, Col } from "react-bootstrap";
+import Directory, { Actions, Badge } from "../components/Directory";
+import { money } from "../ui/helpers";
+import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Message from "../components/Message";
 import Loader from "../components/Loader";
@@ -39,7 +40,6 @@ const ProductListScreen = ({ history, match }) => {
   const userLogin = useSelector((state) => state.userLogin);
   const { userInfo } = userLogin;
 
-  // want list users to reload when delete success.
   useEffect(() => {
     dispatch({ type: PRODUCT_CREATE_RESET });
 
@@ -47,7 +47,7 @@ const ProductListScreen = ({ history, match }) => {
       history.push("/login");
     }
     if (successCreate) {
-      history.push(`product/${createdProduct._id}/edit`);
+      history.push(`/admin/product/${createdProduct._id}/edit`);
     } else {
       dispatch(listProducts("", pageNumber)); // passing keyword and pagenumber to the action.
     }
@@ -62,7 +62,7 @@ const ProductListScreen = ({ history, match }) => {
   ]);
 
   const deleteHandler = (id) => {
-    if (window.confirm("Are you sure?")) {
+    if (window.confirm("Delete this product? This cannot be undone.")) {
       // DELETE PRODUCTS
       dispatch(deleteProduct(id));
     }
@@ -73,69 +73,28 @@ const ProductListScreen = ({ history, match }) => {
     dispatch(createProduct());
   };
 
+  if (loading) return <Loader />;
+  if (error) return <Message variant="danger">{error}</Message>;
+
   return (
     <>
-      <Row className="align-items-center">
-        <Col>
-          <h1>Products</h1>
-        </Col>
-        <Col className="text-right">
-          <Button className="my-3" onClick={createProductHandler}>
-            <i className="fas fa-plus">Create Product</i>
-          </Button>
-        </Col>
-      </Row>
-      {loadingDelete && <Loader />}
       {errorDelete && <Message variant="danger">{errorDelete}</Message>}
-
-      {loadingCreate && <Loader />}
       {errorCreate && <Message variant="danger">{errorCreate}</Message>}
-
-      {loading ? (
-        <Loader />
-      ) : error ? (
-        <Message variant="danger">{error}</Message>
-      ) : (
-        <Table striped bordered hover responsive className="table-sm">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>NAME</th>
-              <th>PRICE</th>
-              <th>CATEGORY</th>
-              <th>BRAND</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {products &&
-              products.map((product) => (
-                <tr key={product._id}>
-                  <td>{product._id}</td>
-                  <td>{product.name}</td>
-                  <td>${product.price}</td>
-                  <td>{product.category}</td>
-                  <td>{product.brand}</td>
-                  <td>
-                    <LinkContainer to={`product/${product._id}/edit`}>
-                      <Button variant="light" className="btn-sm">
-                        <i className="fas fa-edit"></i>
-                      </Button>
-                    </LinkContainer>
-                    <Button
-                      variant="danger"
-                      className="btn-sm"
-                      onClick={() => deleteHandler(product._id)}
-                    >
-                      <i className="fas fa-trash"></i>
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-          </tbody>
-        </Table>
-      )}
-      <Paginate pages={pages} page={page} isAdmin={true} />
+      <Directory title="Products" rows={products} key={pageNumber} placeholder="Search this page"
+        searchable={p => [p.name, p.brand, p.category, p._id]}
+        columns={[
+          ['Product', p => <Link className="record-product" to={`/admin/product/${p._id}/edit`}>
+            <img src={p.image} alt="" /><span>{p.name}<small>{p.brand} · {p.category}</small><small>{p._id}</small></span>
+          </Link>],
+          ['Price', p => <strong>{money(p.price)}</strong>],
+          ['Stock', p => <Badge active={p.countInStock > 0}>{p.countInStock > 0 ? p.countInStock + ' left' : 'Sold out'}</Badge>],
+          ['Actions', p => <Actions to={`/admin/product/${p._id}/edit`} record={p} remove={deleteHandler}/>]
+        ]}>
+        <button className="btn btn-primary" disabled={loadingCreate || loadingDelete} onClick={createProductHandler}>
+          {loadingCreate ? 'Creating…' : '+ Add product'}
+        </button>
+      </Directory>
+      <Paginate pages={pages} page={page} isAdmin />
     </>
   );
 };

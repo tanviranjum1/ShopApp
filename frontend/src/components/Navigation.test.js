@@ -58,3 +58,14 @@ test('the storefront dock keeps shopping controls for customers', () => {
   expect(view.getByText('Account').closest('a').getAttribute('href')).toBe('/dashboard');
   expect(view.getByText('Cart').closest('a').getAttribute('href')).toBe('/cart');
 });
+
+test.each([
+  ['/order/abc', 'Account'],
+  ['/shipping', 'Cart'],
+  ['/payment', 'Cart'],
+  ['/placeorder', 'Cart'],
+  ['/product/abc', 'Explore'],
+])('the dock tracks %s', (path, section) => {
+  const view = mobileLinks(path, { isAdmin: false });
+  expect(view.getByText(section).closest('a').getAttribute('aria-current')).toBe('page');
+});

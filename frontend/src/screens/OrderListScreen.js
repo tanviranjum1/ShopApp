@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
-import { LinkContainer } from "react-router-bootstrap";
-import { Table, Button } from "react-bootstrap";
+import Directory, { Badge } from "../components/Directory";
+import { money } from "../ui/helpers";
+import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Message from "../components/Message";
 import Loader from "../components/Loader";
@@ -15,7 +16,6 @@ const OrderListScreen = ({ history }) => {
   const userLogin = useSelector((state) => state.userLogin);
   const { userInfo } = userLogin;
 
-  // want list users to reload when delete success.
   useEffect(() => {
     if (userInfo && userInfo.isAdmin) {
       dispatch(listOrders());
@@ -24,59 +24,21 @@ const OrderListScreen = ({ history }) => {
     }
   }, [dispatch, history, userInfo]);
 
+  if (loading) return <Loader />;
+  if (error) return <Message variant="danger">{error}</Message>;
+
   return (
     <>
-      <h1>Orders</h1>
-      {loading ? (
-        <Loader />
-      ) : error ? (
-        <Message variant="danger">{error}</Message>
-      ) : (
-        <Table striped bordered hover responsive className="table-sm">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>USER</th>
-              <th>DATE</th>
-              <th>TOTAL</th>
-              <th>PAID</th>
-              <th>DELIVERED</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders &&
-              orders.map((order) => (
-                <tr key={order._id}>
-                  <td>{order._id}</td>
-                  <td>{order.user && order.user.name}</td>
-                  <td>{order.createdAt.substring(0, 10)}</td>
-                  <td>{order.totalPrice}</td>
-                  <td>
-                    {order.isPaid ? (
-                      order.paidAt.substring(0, 10)
-                    ) : (
-                      <i className="fas fa-times" style={{ color: "read" }}></i>
-                    )}
-                  </td>
-                  <td>
-                    {order.isDelivered ? (
-                      order.deliveredAt.substring(0, 10)
-                    ) : (
-                      <i className="fas fa-times" style={{ color: "read" }}></i>
-                    )}
-                  </td>
-                  <td>
-                    <LinkContainer to={`order/${order._id}`}>
-                      <Button variant="light" className="btn-sm">
-                        Details
-                      </Button>
-                    </LinkContainer>
-                  </td>
-                </tr>
-              ))}
-          </tbody>
-        </Table>
-      )}
+      <Directory title="Orders" rows={orders} placeholder="Search orders"
+        searchable={o => [o._id, o.user?.name]}
+        columns={[
+          ['Order', o => <Link to={`/admin/order/${o._id}`}>#{o._id.slice(-6).toUpperCase()}<small>{o.createdAt?.slice(0, 10)}</small></Link>],
+          ['Customer', o => o.user?.name || 'Unavailable'],
+          ['Total', o => <strong>{money(o.totalPrice)}</strong>],
+          ['Payment', o => <><Badge active={o.isPaid}>{o.isPaid ? 'Paid' : 'Unpaid'}</Badge>{o.isPaid && <small>{o.paidAt?.slice(0, 10)}</small>}</>],
+          ['Delivery', o => <><Badge active={o.isDelivered}>{o.isDelivered ? 'Delivered' : 'Pending'}</Badge>{o.isDelivered && <small>{o.deliveredAt?.slice(0, 10)}</small>}</>],
+          ['Actions', o => <Link className="btn btn-light" to={`/admin/order/${o._id}`}>Details</Link>]
+        ]}/>
     </>
   );
 };

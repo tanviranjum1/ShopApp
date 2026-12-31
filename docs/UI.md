@@ -11,8 +11,9 @@ on the first screen. Admin pages switch the mobile dock to store management.
 - Semantic light/dark variables in `frontend/src/styles/`, imported by `frontend/src/index.css`; 4px spacing foundation,
   1240px content limit, consistent controls, product cards and panel spacing.
 - Locally hosted DM Sans and Space Grotesk variable fonts with system fallbacks.
-- New chrome uses inline SVG icons rather than an external icon font. The existing
-  Font Awesome stylesheet remains for legacy product, checkout and CRUD screens.
+- The storefront, checkout and management screens use inline SVG icons.
+- Admin directories support local search, with labeled records on narrow screens.
+- Checkout links to completed steps and uses the same receipt layout as order details.
 - Two product columns on phones; four on desktop. Category and workspace navigation
   scroll inside their own regions rather than overflowing the page.
 - Mobile bottom navigation respects safe-area insets. Forms use 16px inputs on phones.

@@ -13,6 +13,7 @@ export default function HomeScreen({ match }) {
   let keyword = match.params.keyword || '';
   try { keyword = decodeURIComponent(keyword); } catch (_) { /* Keep malformed URL text readable. */ }
   const pageNumber = match.params.pageNumber || 1;
+  const CatalogHeading = keyword || Number(pageNumber) !== 1 ? "h1" : "h2";
   const dispatch = useDispatch();
   const { loading, error, products = [], page, pages } = useSelector((state) => state.productList);
   const [filters, setFilters] = useState(defaults);
@@ -39,7 +40,7 @@ export default function HomeScreen({ match }) {
     <section id="catalog" className="catalog-section" aria-labelledby="catalog-heading">
       {keyword && <Link to="/" className="back-link"><Icon name="back" size={16} /> All electronics</Link>}
       <div className="section-heading">
-        <div><h2 id="catalog-heading">{keyword ? `Results for “${keyword}”` : 'Shop electronics'}</h2></div>
+        <div><CatalogHeading id="catalog-heading">{keyword ? `Results for “${keyword}”` : 'Shop electronics'}</CatalogHeading></div>
         <div className="catalog-controls"><button type="button" className={`btn btn-outline-secondary filter-toggle ${showFilters ? 'is-active' : ''}`} aria-expanded={showFilters} aria-controls="catalog-filters" onClick={() => setShowFilters(!showFilters)}><Icon name="sliders" size={16} /> Filters{activeFilters && <span className="filter-dot" />}</button><label className="sr-only" htmlFor="catalog-sort">Sort this page</label><select id="catalog-sort" className="compact-select" value={filters.sort} onChange={(event) => update('sort', event.target.value)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="rating">Top rated</option></select></div></div>
       {showFilters && <div id="catalog-filters" className="filter-panel"><div className="filter-panel-heading"><strong>Refine this page</strong><span>Filters and sorting apply to the products on the current page.</span><button type="button" className="text-button" onClick={() => setFilters(defaults)}>Reset filters</button></div><div className="filter-fields"><label>Brand<select value={filters.brand} onChange={(event) => update('brand', event.target.value)}><option value="">All brands</option>{brands.map((brand) => <option key={brand}>{brand}</option>)}</select></label><label>Minimum rating<select value={filters.rating} onChange={(event) => update('rating', event.target.value)}><option value="">Any rating</option><option value="4">4 stars & above</option><option value="3">3 stars & above</option></select></label><label>Maximum price (USD)<input type="number" min="0" step="0.01" placeholder="Any price" value={filters.maxPrice} onChange={(event) => update('maxPrice', event.target.value)} /></label><label className="checkbox-field"><input type="checkbox" checked={filters.inStock} onChange={(event) => update('inStock', event.target.checked)} /> In stock only</label></div></div>}
       <div className="catalog-meta" role="status">

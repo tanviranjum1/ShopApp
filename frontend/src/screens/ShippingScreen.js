@@ -3,7 +3,7 @@ import { Form, Button } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import FormContainer from "../components/FormContainer";
 import { saveShippingAddress } from "../actions/cartActions";
-import CheckoutSteps from "../components/CheckoutSteps";
+
 
 const ShippingScreen = ({ history }) => {
   const cart = useSelector((state) => state.cart);
@@ -23,16 +23,14 @@ const ShippingScreen = ({ history }) => {
   };
 
   return (
-    <FormContainer>
-      <CheckoutSteps step1 step2 />
-      <h1>Shipping</h1>
+    <FormContainer title="Shipping address" step={1}>
       <Form onSubmit={submitHandler}>
         <Form.Group controlId="address">
           <Form.Label>Address</Form.Label>
           <Form.Control
             type="text"
             placeholder="Enter address"
-            value={address}
+            autoComplete="street-address" value={address}
             required
             onChange={(e) => setAddress(e.target.value)}
           ></Form.Control>
@@ -43,7 +41,7 @@ const ShippingScreen = ({ history }) => {
           <Form.Control
             type="text"
             placeholder="Enter city"
-            value={city}
+            autoComplete="address-level2" value={city}
             required
             onChange={(e) => setCity(e.target.value)}
           ></Form.Control>
@@ -54,7 +52,7 @@ const ShippingScreen = ({ history }) => {
           <Form.Control
             type="text"
             placeholder="Enter postal code"
-            value={postalCode}
+            autoComplete="postal-code" value={postalCode}
             required
             onChange={(e) => setPostalCode(e.target.value)}
           ></Form.Control>
@@ -65,14 +63,14 @@ const ShippingScreen = ({ history }) => {
           <Form.Control
             type="text"
             placeholder="Enter country"
-            value={country}
+            autoComplete="country-name" value={country}
             required
             onChange={(e) => setCountry(e.target.value)}
           ></Form.Control>
         </Form.Group>
 
         <Button type="submit" variant="primary">
-          Continue
+          Continue to payment
         </Button>
       </Form>
     </FormContainer>

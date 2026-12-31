@@ -1,16 +1,15 @@
-import React from "react";
-import { Container, Row, Col } from "react-bootstrap";
+import React from 'react';
+import Meta from './Meta';
+import CheckoutSteps from './CheckoutSteps';
 
-const FormContainer = ({ children }) => {
-  return (
-    <Container>
-      <Row className="justify-content-md-center">
-        <Col xs={12} md={6}>
-          {children}
-        </Col>
-      </Row>
-    </Container>
-  );
-};
-
-export default FormContainer;
+export default function FormContainer({ children, title, step, wide }) {
+  return <section className={`editor ${wide ? 'editor-wide' : ''}`}>
+    <Meta title={title + ' | E-Shop'} />
+    {step && <CheckoutSteps step={step} />}
+    <div className="panel">
+      <p className="eyebrow">{step ? 'CHECKOUT' : 'STORE WORKSPACE'}</p>
+      <h1>{title}</h1>
+      {children}
+    </div>
+  </section>;
+}

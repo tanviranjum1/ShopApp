@@ -33,7 +33,7 @@ const UserEditScreen = ({ match, history }) => {
     // successupdate then reset the userState or update state and then redirect to userlist once updated.
     if (successUpdate) {
       dispatch({ type: USER_UPDATE_RESET });
-      history.push("/admin/userList");
+      history.push("/admin/userlist");
     } else {
       if (!user.name || user._id !== userId) {
         dispatch(getUserDetails(userId));
@@ -52,11 +52,10 @@ const UserEditScreen = ({ match, history }) => {
 
   return (
     <>
-      <Link to="/admin/userlist" className="btn btn-light my-3">
-        Go Back
+      <Link to="/admin/userlist" className="back-link">
+        ← All customers
       </Link>
-      <FormContainer>
-        <h1>Edit User</h1>
+      <FormContainer title="Edit account">
         {loadingUpdate && <Loader />}
         {errorUpdate && <Message variant="danger">{errorUpdate}</Message>}
 
@@ -69,7 +68,7 @@ const UserEditScreen = ({ match, history }) => {
             <Form.Group controlId="name">
               <Form.Label>Name</Form.Label>
               <Form.Control
-                type="name"
+                type="text" required
                 placeholder="Enter name"
                 onChange={(e) => setName(e.target.value)}
                 value={name}
@@ -84,16 +83,16 @@ const UserEditScreen = ({ match, history }) => {
                 value={email}
               ></Form.Control>
             </Form.Group>
-            <Form.Group controlId="isAdmin">
+            <Form.Group className="choice-box">
               <Form.Check
                 type="checkbox"
-                label="Is Admin"
+                id="admin-role" label="Allow administrator access"
                 checked={isAdmin}
                 onChange={(e) => setIsAdmin(e.target.checked)}
               ></Form.Check>
             </Form.Group>
-            <Button type="submit" varaint="primary">
-              Update
+            <Button type="submit" variant="primary" disabled={loadingUpdate}>
+              Save changes
             </Button>
           </Form>
         )}
@@ -103,90 +102,3 @@ const UserEditScreen = ({ match, history }) => {
 };
 
 export default UserEditScreen;
-
-// import React, { useState, useEffect } from "react";
-// import { Link } from "react-router-dom";
-// import { Form, Button } from "react-bootstrap";
-// import { useDispatch, useSelector } from "react-redux";
-// import Message from "../components/Message";
-// import Loader from "../components/Loader";
-// import { getUserDetails } from "../actions/userActions";
-
-// const userEditScreen = ({ match }) => {
-//   const userId = match.params.id;
-
-//   const [name, setName] = useState("");
-//   const [isAdmin, setIsAdmin] = useState(false);
-//   const [email, setEmail] = useState("");
-
-//   const dispatch = useDispatch();
-
-//   const userDetails = useSelector((state) => state.userDetails);
-//   const { loading, error, user } = userDetails;
-
-//   // pass user into useEffect dependency so it updates.
-//   useEffect(() => {
-//     if (!user.name || user._id != userId) {
-//       dispatch(getUserDetails(userId));
-//     } else {
-//       setName(user.name);
-//       setEmail(user.email);
-//       setIsAdmin(user.isAdmin);
-//     }
-//   }, [user]);
-
-//   const submitHandler = (e) => {
-//     e.preventDefault();
-//     // DISPATCH UPDATE
-//   };
-
-//   return (
-//     <>
-//       <Link to="/admin/userlist" className="btn btn-light my-3">
-//         Go Back
-//       </Link>
-//       <FormContainer>
-//         <h1>Edit User</h1>
-//         {loading ? (
-//           <Loader />
-//         ) : error ? (
-//           <Message variant="danger">{error}</Message>
-//         ) : (
-//           <Form onSubmit={submitHandler}>
-//             <Form.Group controlId="name">
-//               <Form.Label>Name</Form.Label>
-//               <Form.Control
-//                 type="name"
-//                 placeholder="Enter name"
-//                 onChange={(e) => setName(e.target.value)}
-//                 value={name}
-//               ></Form.Control>
-//             </Form.Group>
-//             <Form.Group controlId="email">
-//               <Form.Label>Email Address</Form.Label>
-//               <Form.Control
-//                 type="email"
-//                 placeholder="Enter email"
-//                 onChange={(e) => setEmail(e.target.value)}
-//                 value={email}
-//               ></Form.Control>
-//             </Form.Group>
-//             <Form.Group controlId="isAdmin">
-//               <Form.Check
-//                 type="checkbox"
-//                 label="Is Admin"
-//                 checked={isAdmin}
-//                 onChange={(e) => setIsAdmin(e.target.checked)}
-//               ></Form.Check>
-//             </Form.Group>
-//             <Button type="submit" varaint="primary">
-//               Update
-//             </Button>
-//           </Form>
-//         )}
-//       </FormContainer>
-//     </>
-//   );
-// };
-
-// export default userEditScreen;

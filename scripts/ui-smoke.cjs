@@ -87,6 +87,7 @@ async function context({ user = null, theme = 'light', mobile = false } = {}) {
     if (p.startsWith('/api/orders/')) return send(orders.find(order => order._id === p.split('/').pop()) || orders[0]);
     if (p === '/api/users/profile') return send(request.method() === 'PUT' ? { ...account, ...request.postDataJSON() } : account);
     if (p === '/api/users') return account.isAdmin ? send([customer, admin]) : send({ message: 'Not authorized as an admin' }, 403);
+    if (p === '/api/users/' + customer._id && account.isAdmin) return send(customer);
     report.unexpectedApi.push(`${request.method()} ${p}`);
     return send({ message: 'Unexpected UI test request' }, 500);
   });
@@ -284,6 +285,49 @@ async function noOverflow(page) {
     assert(await shop.getByRole('button', { name: 'Try again' }).isVisible());
     await open(shop, '/a-page-that-does-not-exist', '.empty-state');
     assert(await shop.getByRole('heading', { name: 'A little off the circuit.' }).isVisible());
+  });
+  await check('customer can review an order on mobile without submitting payment', async () => {
+    const buyer = await context({ user: customer, mobile: true, theme: 'dark' });
+    await open(buyer, '/product/' + products[0]._id, '.detail-actions');
+    await buyer.getByLabel('Quantity', { exact: true }).selectOption('2');
+    await buyer.getByRole('button', { name: 'Add to cart' }).click();
+    await buyer.locator('.cart-item').waitFor();
+    await buyer.getByRole('link', { name: 'Continue to checkout' }).click();
+    for (const [key, value] of Object.entries(orders[0].shippingAddress)) {
+      await buyer.locator('#' + key).fill(value);
+    }
+    await buyer.getByRole('button', { name: 'Continue to payment' }).click();
+    await buyer.getByRole('button', { name: 'Review order' }).click();
+    await buyer.locator('.receipt-total').waitFor();
+    assert.equal(await buyer.locator('.receipt-line strong').innerText(), '$179.98');
+    assert.equal(await buyer.locator('.receipt-total dd').last().innerText(), '$206.98');
+    await noOverflow(buyer);
+    await screenshot(buyer, 'review-mobile-dark');
+    await accessibility(buyer, 'review mobile dark');
+    await buyer.getByRole('link', { name: 'Edit address' }).click();
+    assert.equal(await buyer.locator('#address').inputValue(), orders[0].shippingAddress.address);
+  });
+  await check('admin lists search and open the right product, account and order', async () => {
+    const staff = await context({ user: admin, mobile: true });
+    await open(staff, '/admin/productlist/2', '.directory tbody');
+    await staff.getByLabel('Search this page').fill('mouse');
+    assert.equal(await staff.locator('.directory tbody tr').count(), 1);
+    await staff.locator('.record-actions a').click();
+    await staff.waitForFunction(() => document.querySelector('#stock')?.value === '7');
+    assert.equal(new URL(staff.url()).pathname, '/admin/product/' + products[4]._id + '/edit');
+    assert.equal(await staff.locator('#price').inputValue(), '49.99');
+    await open(staff, '/admin/userlist', '.directory tbody');
+    await staff.getByLabel('Search customers').fill(customer.email);
+    await staff.locator('.record-actions a').click();
+    await staff.waitForFunction(email => document.querySelector('#email')?.value === email, customer.email);
+    await noOverflow(staff);
+    await open(staff, '/admin/orderlist', '.directory tbody');
+    await staff.getByLabel('Search orders').fill(orders[4]._id);
+    await staff.locator('.directory tbody a').first().click();
+    await staff.getByRole('button', { name: 'Mark as delivered' }).waitFor();
+    await noOverflow(staff);
+    await screenshot(staff, 'admin-order-mobile-light');
+    await accessibility(staff, 'admin order mobile light');
   });
   assert.deepEqual(report.runtimeErrors, [], 'Uncaught browser errors');
   assert.deepEqual(report.unexpectedApi, [], 'Unexpected API calls');

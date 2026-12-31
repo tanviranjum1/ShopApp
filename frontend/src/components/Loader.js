@@ -1,22 +1,8 @@
-import React from 'react'
-import { Spinner } from 'react-bootstrap'
+import React from 'react';
+import { Spinner } from 'react-bootstrap';
 
-function Loader(props) {
-  return (
-    <Spinner
-      animation='border'
-      role='status'
-      style={{
-        width: '100px',
-        height: '100px',
-        margin: 'auto',
-        display: 'block',
-      }}
-    >
-      {' '}
-      <span className='sr-only'>Loading...</span>
-    </Spinner>
-  )
+export default function Loader() {
+  return <div className="loading-state" role="status">
+    <Spinner animation="border" size="sm" /> Loading…
+  </div>;
 }
-
-export default Loader

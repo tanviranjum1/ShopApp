@@ -1,18 +1,14 @@
-// where we choose the payment method.
+import { Redirect } from "react-router-dom";
 import React, { useState } from "react";
-import { Form, Button, Col } from "react-bootstrap";
+import { Form, Button } from "react-bootstrap";
 import { useDispatch, useSelector } from "react-redux";
 import FormContainer from "../components/FormContainer";
 import { savePaymentMethod } from "../actions/cartActions";
-import CheckoutSteps from "../components/CheckoutSteps";
+
 
 const PaymentScreen = ({ history }) => {
   const cart = useSelector((state) => state.cart);
   const { shippingAddress } = cart;
-
-  if (!shippingAddress.address) {
-    history.push("/shipping");
-  }
 
   const [paymentMethod, setPaymentMethod] = useState("PayPal");
 
@@ -24,39 +20,17 @@ const PaymentScreen = ({ history }) => {
     history.push("/placeorder");
   };
 
+  if (!shippingAddress.address) return <Redirect to="/shipping" />;
   return (
-    <FormContainer>
-      {/* <div> */}
-      <CheckoutSteps step1 step2 step3 />
-      {/* </div> */}
-      <h1>Payment Method</h1>
+    <FormContainer title="Payment method" step={2}>
       <Form onSubmit={submitHandler}>
-        <Form.Group>
-          <Form.Label as="legend">Select Method</Form.Label>
-          <Col>
-            <Form.Check
-              type="radio"
-              label="Paypal or Credit Card"
-              id="PayPal"
-              name="paymentMethod"
-              value="PayPal"
-              checked
-              onChange={(e) => setPaymentMethod(e.target.value)}
-            ></Form.Check>
-            {/* <Form.Check
-              type="radio"
-              label="Stripe"
-              id="Stripe"
-              name="paymentMethod"
-              value="Stripe"
-              checked
-              onChange={(e) => setPaymentMethod(e.target.value)}
-            ></Form.Check> */}
-          </Col>
-        </Form.Group>
-
+        <div className="choice-box">
+          <Form.Check type="radio" label="PayPal or credit card" id="PayPal" name="paymentMethod"
+            value="PayPal" checked={paymentMethod === "PayPal"} onChange={e => setPaymentMethod(e.target.value)} />
+          <p className="muted">Review your order before continuing to payment.</p>
+        </div>
         <Button type="submit" variant="primary">
-          Continue
+          Review order
         </Button>
       </Form>
     </FormContainer>

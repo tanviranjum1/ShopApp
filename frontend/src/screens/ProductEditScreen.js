@@ -20,7 +20,8 @@ const ProductEditScreen = ({ match, history }) => {
   const [brand, setBrand] = useState("");
   const [category, setCategory] = useState("");
   const [countInStock, setCountInStock] = useState(0);
-  const [description, setDescription] = useState(0);
+  const [description, setDescription] = useState("");
+  const [uploadError, setUploadError] = useState("");
   const [uploading, setUploading] = useState(false);
 
   const dispatch = useDispatch();
@@ -60,6 +61,8 @@ const ProductEditScreen = ({ match, history }) => {
   const uploadFileHandler = async (e) => {
     // array since can upload multiple files. we are going to use single file.
     const file = e.target.files[0];
+    if (!file) return;
+    setUploadError("");
     const formData = new FormData();
     formData.append("image", file);
     setUploading(true);
@@ -75,7 +78,7 @@ const ProductEditScreen = ({ match, history }) => {
       setImage(data);
       setUploading(false);
     } catch (error) {
-      console.error(error);
+      setUploadError("Image upload failed. Please try again.");
       setUploading(false);
     }
   };
@@ -99,11 +102,10 @@ const ProductEditScreen = ({ match, history }) => {
 
   return (
     <>
-      <Link to="/admin/productlist" className="btn btn-light my-3">
-        Go Back
+      <Link to="/admin/productlist" className="back-link">
+        ← All products
       </Link>
-      <FormContainer>
-        <h1>Edit Product</h1>
+      <FormContainer title="Edit product" wide>
         {loadingUpdate && <Loader />}
         {errorUpdate && <Message variant="danger">{errorUpdate}</Message>}
         {loading ? (
@@ -112,56 +114,22 @@ const ProductEditScreen = ({ match, history }) => {
           <Message variant="danger">{error}</Message>
         ) : (
           <Form onSubmit={submitHandler}>
-            <Form.Group controlId="name">
+            <Form.Group className="wide-field" controlId="name">
               <Form.Label>Name</Form.Label>
               <Form.Control
-                type="name"
+                type="text" required
                 placeholder="Enter name"
                 onChange={(e) => setName(e.target.value)}
                 value={name}
               ></Form.Control>
             </Form.Group>
-            <Form.Group controlId="price">
-              <Form.Label>Price</Form.Label>
-              <Form.Control
-                type="number"
-                placeholder="Enter price"
-                onChange={(e) => setPrice(e.target.value)}
-                value={price}
-              ></Form.Control>
-            </Form.Group>
-            <Form.Group controlId="image">
-              <Form.Label>Image</Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="Enter image url"
-                onChange={(e) => setImage(e.target.value)}
-                value={image}
-              ></Form.Control>
-              <Form.File
-                id="image-file"
-                label="Choose File"
-                custom
-                onChange={uploadFileHandler}
-              ></Form.File>
-              {uploading && <Loader />}
-            </Form.Group>
             <Form.Group controlId="brand">
               <Form.Label>Brand</Form.Label>
               <Form.Control
-                type="brand"
+                type="text"
                 placeholder="Enter brand"
                 onChange={(e) => setBrand(e.target.value)}
                 value={brand}
-              ></Form.Control>
-            </Form.Group>
-            <Form.Group controlId="price">
-              <Form.Label>Count In Stock</Form.Label>
-              <Form.Control
-                type="number"
-                placeholder="Enter countInStock"
-                onChange={(e) => setCountInStock(e.target.value)}
-                value={countInStock}
               ></Form.Control>
             </Form.Group>
             <Form.Group controlId="category">
@@ -173,17 +141,48 @@ const ProductEditScreen = ({ match, history }) => {
                 value={category}
               ></Form.Control>
             </Form.Group>
-            <Form.Group controlId="description">
-              <Form.Label>Description</Form.Label>
+            <Form.Group controlId="price">
+              <Form.Label>Price</Form.Label>
+              <Form.Control
+                type="number" min="0"
+                step="0.01" placeholder="Enter price"
+                onChange={(e) => setPrice(e.target.value)}
+                value={price}
+              ></Form.Control>
+            </Form.Group>
+            <Form.Group controlId="stock">
+              <Form.Label>Units in stock</Form.Label>
+              <Form.Control
+                type="number" min="0"
+                placeholder="Enter stock quantity"
+                onChange={(e) => setCountInStock(e.target.value)}
+                value={countInStock}
+              ></Form.Control>
+            </Form.Group>
+            <Form.Group className="wide-field" controlId="image">
+              <Form.Label>Image</Form.Label>
               <Form.Control
                 type="text"
+                placeholder="Enter image url"
+                onChange={(e) => setImage(e.target.value)}
+                value={image}
+              ></Form.Control>
+              <input className="upload-input" type="file" aria-label="Upload product image"
+                accept="image/*" onChange={uploadFileHandler} />
+              {uploadError && <Message variant="danger">{uploadError}</Message>}
+              {uploading && <Loader />}
+            </Form.Group>
+            <Form.Group className="wide-field" controlId="description">
+              <Form.Label>Description</Form.Label>
+              <Form.Control
+                as="textarea" rows={4}
                 placeholder="Enter description"
                 onChange={(e) => setDescription(e.target.value)}
                 value={description}
               ></Form.Control>
             </Form.Group>
-            <Button type="submit" varaint="primary">
-              Update
+            <Button type="submit" variant="primary" disabled={loadingUpdate || uploading}>
+              Save changes
             </Button>
           </Form>
         )}
