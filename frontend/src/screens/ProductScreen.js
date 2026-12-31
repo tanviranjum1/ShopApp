@@ -109,7 +109,7 @@ const ProductScreen = ({ history, match }) => {
           <p>{review.comment}</p>
         </article>)}
       </section>
-      <section className="panel">
+      {product.demo ? <p>Sample product · Reviews and checkout are unavailable.</p> : <section className="panel">
         <h2>Write a review</h2>
         {successProductReview && <Message variant="success">Review submitted successfully</Message>}
         {errorProductReview && <Message variant="danger">{errorProductReview}</Message>}
@@ -123,7 +123,7 @@ const ProductScreen = ({ history, match }) => {
           <textarea id="comment" className="form-control" rows={3} required value={comment} onChange={e => setComment(e.target.value)}/>
           <button disabled={loadingProductReview} className="btn btn-primary" type="submit">{loadingProductReview ? 'Submitting…' : 'Submit review'}</button>
         </form> : <Link className="text-link" to={'/login?redirect=/product/' + id}>Sign in to review <Icon name="arrow" size={16}/></Link>}
-      </section>
+      </section>}
     </div>
   </section>;
 };

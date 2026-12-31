@@ -1,3 +1,4 @@
+import { sampleProduct, demoPage } from "../demoCatalog";
 import axios from "axios";
 import apiConfig from "../config";
 import {
@@ -34,12 +35,15 @@ export const listProducts =
       dispatch({ type: PRODUCT_LIST_REQUEST });
 
       const { data } = await axios.get(
-        `${apiConfig.API_BASE_URL}/api/products?keyword=${keyword}&pageNumber=${pageNumber}`
-      );
+        `${apiConfig.API_BASE_URL}/api/products?keyword=${keyword}&pageNumber=${pageNumber}`, { timeout: 6500 }
+      ).catch(error => {
+        if (error.response && error.response.status < 500 && error.response.status !== 404) throw error;
+        return {data: demoPage(keyword)};
+      });
 
       dispatch({
         type: PRODUCT_LIST_SUCCESS,
-        payload: data,
+        payload: Array.isArray(data?.products) && (data.products.length || keyword || data.demo) ? data : demoPage(keyword),
       });
     } catch (error) {
       dispatch({
@@ -56,7 +60,7 @@ export const listProductDetails = (id) => async (dispatch) => {
   try {
     dispatch({ type: PRODUCT_DETAILS_REQUEST });
 
-    const { data } = await axios.get(`${apiConfig.API_BASE_URL}/api/products/${id}`);
+    const data = sampleProduct(id) || (await axios.get(`${apiConfig.API_BASE_URL}/api/products/${id}`)).data;
 
     dispatch({
       type: PRODUCT_DETAILS_SUCCESS,

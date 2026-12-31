@@ -1,3 +1,4 @@
+import { sampleProduct } from "../demoCatalog";
 import axios from "axios";
 import apiConfig from "../config";
 import {
@@ -8,7 +9,7 @@ import {
 } from "../constants/cartConstants";
 
 export const addToCart = (id, qty) => async (dispatch, getState) => {
-      const { data } = await axios.get(`${apiConfig.API_BASE_URL}/api/products/${id}`);
+      const data = sampleProduct(id) || (await axios.get(`${apiConfig.API_BASE_URL}/api/products/${id}`)).data;
 
   // paylaod data will be displayed ont he cart.
   dispatch({
