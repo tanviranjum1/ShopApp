@@ -1,4 +1,3 @@
-import { sampleProduct, demoPage } from "../demoCatalog";
 import axios from "axios";
 import apiConfig from "../config";
 import {
@@ -34,16 +33,18 @@ export const listProducts =
     try {
       dispatch({ type: PRODUCT_LIST_REQUEST });
 
-      const { data } = await axios.get(
-        `${apiConfig.API_BASE_URL}/api/products?keyword=${keyword}&pageNumber=${pageNumber}`, { timeout: 6500 }
-      ).catch(error => {
-        if (error.response && error.response.status < 500 && error.response.status !== 404) throw error;
-        return {data: demoPage(keyword)};
+      const url = `${apiConfig.API_BASE_URL}/api/products?keyword=${keyword}&pageNumber=${pageNumber}`;
+      const request = () => axios.get(url, {timeout: 90000});
+      const { data } = await request().catch(async err => {
+        if (!err.response || ![502,503,504].includes(err.response.status)) throw err;
+        await new Promise(resolve => setTimeout(resolve, 5000));
+        return request();
       });
+      if (!Array.isArray(data.products)) throw new Error("Unexpected catalog response");
 
       dispatch({
         type: PRODUCT_LIST_SUCCESS,
-        payload: Array.isArray(data?.products) && (data.products.length || keyword || data.demo) ? data : demoPage(keyword),
+        payload: data,
       });
     } catch (error) {
       dispatch({
@@ -60,7 +61,7 @@ export const listProductDetails = (id) => async (dispatch) => {
   try {
     dispatch({ type: PRODUCT_DETAILS_REQUEST });
 
-    const data = sampleProduct(id) || (await axios.get(`${apiConfig.API_BASE_URL}/api/products/${id}`)).data;
+    const { data } = await axios.get(`${apiConfig.API_BASE_URL}/api/products/${id}`);
 
     dispatch({
       type: PRODUCT_DETAILS_SUCCESS,

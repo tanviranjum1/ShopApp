@@ -24,7 +24,6 @@ import { logout } from "../actions/userActions";
 import { CART_CLEAR_ITEMS } from "../constants/cartConstants";
 
 export const createOrder = (order) => async (dispatch, getState) => {
-  if ((order.orderItems || []).some(item => String(item.product).startsWith("demo-"))) return dispatch({ type: ORDER_CREATE_FAIL, payload: "Remove sample items before checkout." });
   try {
     dispatch({
       type: ORDER_CREATE_REQUEST,

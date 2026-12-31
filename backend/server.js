@@ -20,34 +20,25 @@ const __dirnameBackend = path.dirname(__filename);
 
 // Use configuration from config.js which already loads the .env file
 const mongoURI = config.database.uri;
-console.log('MONGO_URI loaded:', mongoURI ? 'Yes ✅' : 'No ❌');
-console.log('Using MongoDB:', mongoURI.substring(0, 50) + '...');
+if (config.env === 'production' && (!process.env.MONGO_URI || !process.env.JWT_SECRET)) {
+  throw new Error('MONGO_URI and JWT_SECRET are required for production');
+}
 
-const connectDB = async () => {
+// Retry failed initial connections. Mongoose handles reconnect after an established session.
+let delay = 2000;
+async function connectDB() {
   try {
-    const conn = await mongoose.connect(mongoURI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
+    await mongoose.connect(mongoURI, {
+      useNewUrlParser: true, useUnifiedTopology: true, serverSelectionTimeoutMS: 10000
     });
-    console.log(`MongoDB Connected : ${conn.connection.host}`.cyan.underline);
-    return true;
-  } catch (e) {
-    console.error(`MongoDB Connection Error: ${e.message}`.red.underline.bold);
-    console.log('Please make sure MongoDB is running on localhost:27017'.yellow);
-    console.log('You can install MongoDB locally or use MongoDB Atlas'.yellow);
-    console.log('For local MongoDB: https://docs.mongodb.com/manual/installation/'.yellow);
-    console.log('For MongoDB Atlas: https://www.mongodb.com/cloud/atlas'.yellow);
-    console.log('Server will start without database connection...'.yellow);
-    return false;
+    console.log('MongoDB connected');
+  } catch (error) {
+    console.error('Database connection failed', error.name, error.code, 'retrying in', delay);
+    setTimeout(connectDB, delay);
+    delay = Math.min(60000, delay * 2);
   }
-};
-
-// Try to connect to database but don't exit if it fails
-connectDB().then((connected) => {
-  if (!connected) {
-    console.log('⚠️  Running in offline mode - database features will not work'.yellow);
-  }
-});
+}
+connectDB();
 
 const app = express();
 
@@ -93,6 +84,14 @@ if (config.env === "development") {
 // this will allow to accept json data in the body.
 app.use(express.json());
 
+app.get("/health/ready", (req, res) => {
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({ ready });
+});
+app.use(["/api/products", "/api/orders", "/api/users"], (req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+  res.set("Retry-After", "5").status(503).json({ message: "Database reconnecting. Please retry shortly." });
+});
 app.use("/api/products", productRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/orders", orderRoutes);
@@ -104,12 +103,12 @@ app.get("/api/config/paypal", (req, res) =>
 
 // uploads folder not accessible. so have to go to uploads  folder  and make it static in express
 // __dirname only available in common js not es modules. to solve.
-const __dirname = path.resolve();
-app.use("/uploads", express.static(path.join(__dirname, "/uploads")));
+const __dirname = path.resolve(__dirnameBackend, "..");
+app.use("/uploads", express.static(path.resolve("uploads")));
 
 // Serve images from frontend public directory
 const imagesPath = path.join(__dirname, "/frontend/public/images");
-const uploadsPath = path.join(__dirname, "/uploads");
+const uploadsPath = path.resolve("uploads");
 console.log('Images path:', imagesPath);
 console.log('Uploads path:', uploadsPath);
 

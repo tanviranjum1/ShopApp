@@ -54,7 +54,7 @@ const reducer = combineReducers({
 });
 
 const cartItemsFromStorage = localStorage.getItem("cartItems")
-  ? JSON.parse(localStorage.getItem("cartItems"))
+  ? JSON.parse(localStorage.getItem("cartItems")).filter(item => !/^demo-[0-5]$/.test(item.product))
   : [];
 
 const userInfoFromStorage = localStorage.getItem("userInfo")

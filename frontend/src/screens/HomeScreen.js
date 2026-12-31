@@ -15,7 +15,7 @@ export default function HomeScreen({ match }) {
   const pageNumber = match.params.pageNumber || 1;
   const CatalogHeading = keyword || Number(pageNumber) !== 1 ? "h1" : "h2";
   const dispatch = useDispatch();
-  const { loading, error, products = [], page, pages, demo } = useSelector((state) => state.productList);
+  const { loading, error, products = [], page, pages } = useSelector((state) => state.productList);
   const [filters, setFilters] = useState(defaults);
   const [showFilters, setShowFilters] = useState(false);
   useEffect(() => {
@@ -47,7 +47,6 @@ export default function HomeScreen({ match }) {
         {loading ? 'Loading products…' : error ? 'Catalog unavailable' : `${filtered.length} ${filtered.length === 1 ? 'product' : 'products'}${pages > 1 ? ` · Page ${page || pageNumber} of ${pages}` : ''}${activeFilters ? ' · Filters applied' : ''}`}
         <span>Prices in USD</span>
       </div>
-      {demo && <p role="status">Catalog offline · Showing sample products. Checkout is disabled for these items. <button type="button" onClick={() => dispatch(listProducts(encodeURIComponent(keyword),pageNumber))}>Retry live catalog</button></p>}
       {loading ? <div className="product-grid" aria-busy="true" aria-label="Loading products">{Array.from({ length: 4 }, (_, index) => <div key={index} className="skeleton-product"><div /><span /><span /><span /></div>)}</div> : error ? <div className="empty-state panel"><Icon name="package" size={32} /><h3>We couldn’t load the collection.</h3><p role="alert">{error}</p><button className="btn btn-primary" onClick={() => dispatch(listProducts(encodeURIComponent(keyword), pageNumber))}><Icon name="refresh" size={16} /> Try again</button></div> : filtered.length === 0 ? <div className="empty-state panel"><Icon name="search" size={36} /><h3>No matches just yet.</h3><p>{activeFilters ? 'Try a different filter or explore the next page.' : 'Try another search or explore all electronics.'}</p>{activeFilters ? <button className="btn btn-primary" onClick={() => setFilters(defaults)}>Reset filters</button> : <Link className="btn btn-primary" to="/">Explore all tech</Link>}</div> : <div className="product-grid">{filtered.map((product) => <Product key={product._id} product={product} />)}</div>}
       {!loading && !error && <div className="catalog-pagination"><Paginate pages={pages} page={page} keyword={keyword ? encodeURIComponent(keyword) : ''} /></div>}
     </section>
